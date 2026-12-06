@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Song Grove — Phoenix Grove Collective Studio</title>
+  <style>
+    :root {
+      --bg-night: #0b0912;
+      --bg-dusk: #151021;
+      --bg-card: rgba(23, 18, 34, 0.88);
+      --bg-input: rgba(12, 9, 19, 0.85);
+      --fire-amber: #e89642;
+      --fire-gold: #f5c66e;
+      --violet-wash: #7f5af0;
+      --violet-soft: rgba(127, 90, 240, 0.22);
+      --stream-mist: #8eb8d9;
+      --text-main: #f3ece1;
+      --text-muted: #aba0b8;
+      --border-gold: rgba(245, 198, 110, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --radius: 14px;
+      --transition: 0.35s ease;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 85%, rgba(232, 150, 66, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 22%, rgba(127, 90, 240, 0.18), transparent 46%),
+        linear-gradient(180deg, var(--bg-night) 0%, var(--bg-dusk) 100%);
+      line-height: 1.55;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-gold);
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .emblem-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(245, 198, 110, 0.18), rgba(127, 90, 240, 0.08));
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 0 24px rgba(232, 150, 66, 0.15);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--fire-gold);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(245, 198, 110, 0.08);
+      border: 1px solid var(--border-gold);
+      font-size: 0.8rem;
+      color: var(--fire-gold);
+    }
+
+    .privacy-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--fire-amber);
+      box-shadow: 0 0 8px var(--fire-amber);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-gold);
+    }
+
+    .tab-btn.active {
+      color: #130e1c;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--fire-gold), var(--fire-amber));
+      border-color: transparent;
+      box-shadow: 0 4px 20px rgba(232, 150, 66, 0.28);
+    }
+
+    /* Panels & Cards */
+    .area {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+    .area.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      color: var(--fire-gold);
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color var(--transition);
+      margin-bottom: 14px;
+    }
+
+    textarea {
+      min-height: 155px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--fire-amber);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-gold);
+      background: rgba(245, 198, 110, 0.1);
+      color: var(--fire-gold);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(245, 198, 110, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--fire-gold), var(--fire-amber));
+      color: #150f1f;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ffd484, #ee9e4d);
+    }
+
+    .btn-violet {
+      background: rgba(127, 90, 240, 0.2);
+      border-color: rgba(127, 90, 240, 0.5);
+      color: #d8ccff;
+    }
+
+    .btn-quiet {
+      background: transparent;
+      border-color: var(--border-soft);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding: 7px 12px;
+    }
+
+    /* Status & Specs */
+    .spec-box {
+      background: rgba(12, 9, 19, 0.65);
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--violet-wash);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .spec-box strong { color: var(--fire-gold); }
+
+    .status-line {
+      min-height: 22px;
+      font-size: 0.88rem;
+      color: var(--fire-gold);
+      margin: 12px 0 8px;
+    }
+
+    audio, video {
+      width: 100%;
+      margin-top: 8px;
+      border-radius: 10px;
+      background: #09070e;
+    }
+
+    /* Grove Library List */
+    .library-list {
+      display: grid;
+      gap: 10px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .song-item {
+      background: rgba(12, 9, 19, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color var(--transition);
+    }
+
+    .song-item:hover, .song-item.selected {
+      border-color: var(--fire-amber);
+    }
+
+    .song-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .song-title {
+      font-family: Georgia, serif;
+      font-size: 1.02rem;
+      color: var(--fire-gold);
+    }
+
+    .song-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: var(--violet-soft);
+      color: #d6c8ff;
+      border: 1px solid rgba(127, 90, 240, 0.35);
+    }
+
+    .badge-amber {
+      background: rgba(232, 150, 66, 0.16);
+      color: var(--fire-gold);
+      border-color: rgba(245, 198, 110, 0.35);
+    }
+
+    /* Video Canvas Stage */
+    .stage-wrap {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background: #08060d;
+      aspect-ratio: 16 / 9;
+    }
+
+    canvas#groveCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .timeline-box {
+      margin-top: 14px;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: rgba(10, 8, 16, 0.75);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .scene-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    .scene-row.active-scene {
+      background: rgba(245, 198, 110, 0.12);
+      color: var(--fire-gold);
+    }
+
+    .band-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .member-chip {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+    }
+
+    .member-chip strong { color: var(--fire-gold); font-weight: 500; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="emblem-wrap" aria-hidden="true">
+          <!-- Gold Phoenix Emblem -->
+          <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="#f5c66e" stroke-opacity="0.45" stroke-width="1.5"/>
+            <path d="M32 10 C34 17, 37 21, 32 28 C27 21, 30 17, 32 10 Z" fill="#f5c66e"/>
+            <path d="M32 28 C23 22, 13 22, 9 14 C12 27, 20 33, 30 35" stroke="#f5c66e" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M32 28 C41 22, 51 22, 55 14 C52 27, 44 33, 34 35" stroke="#f5c66e" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M32 31 L27 52 L32 46 L37 52 Z" fill="#e89642" fill-opacity="0.9"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Song Grove</h1>
+          <p>Phoenix Grove Collective · Home, not circus</p>
+        </div>
+      </div>
+
+      <div class="privacy-pill" title="Nothing leaves this device without Ray's word">
+        <span class="privacy-dot"></span>
+        Private in the Grove · Local Only
+      </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="songArea" role="tab" aria-selected="true">1. Song-Making Area</button>
+      <button class="tab-btn" data-tab="videoArea" role="tab" aria-selected="false">2. Music-Video Area</button>
+      <button class="tab-btn" data-tab="libraryArea" role="tab" aria-selected="false">Grove Library (<span id="libCount">5</span>)</button>
+      <button class="tab-btn" data-tab="engineArea" role="tab" aria-selected="false">Engine Plug-Ins</button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- AREA 1: SONG-MAKING AREA -->
+    <!-- ===================================================================== -->
+    <section id="songArea" class="area active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Make a Song</h2>
+          <p class="subtitle">Write or paste lyrics, choose mood and voice, and render through the ACE-Step slot.</p>
+
+          <label for="songTitle">Song Title</label>
+          <input id="songTitle" type="text" value="First Light" placeholder="e.g. First Light" />
+
+          <label for="songLyrics">Lyrics</label>
+          <textarea id="songLyrics" placeholder="Write or paste your lyrics, one line per vocal phrase...">Gold light breaking through the trees
+Slow over dark earth, warm and low
+Wait by the water till the morning breaks
+And the night lets go</textarea>
+
+          <div class="row-3">
+            <div>
+              <label for="songStyle">Style</label>
+              <select id="songStyle">
+                <option value="Grove Dusk (Dark Earth to Light)">Grove Dusk (Dark Earth → Light)</option>
+                <option value="Living Texture (Forest Dawn)">Living Texture (Forest Dawn)</option>
+                <option value="Half-Time Anchor & Lift">Half-Time Anchor &amp; Lift</option>
+                <option value="Intimate Acoustic Clearing">Intimate Acoustic Clearing</option>
+              </select>
+            </div>
+            <div>
+              <label for="songMood">Mood</label>
+              <select id="songMood">
+                <option value="Warm & Grounded">Warm &amp; Grounded</option>
+                <option value="Dusk to Violet Lift">Dusk to Violet Lift</option>
+                <option value="Patient & Ritualistic">Patient &amp; Ritualistic</option>
+                <option value="Still Water">Still Water</option>
+              </select>
+            </div>
+            <div>
+              <label for="songVoice">Voice</label>
+              <select id="songVoice">
+                <option value="female">Female (Jesse Standard)</option>
+                <option value="male">Male (Jesse Standard)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label for="songKey">Key</label>
+              <input id="songKey" type="text" value="F minor" />
+            </div>
+            <div>
+              <label for="songBpm">Tempo (BPM)</label>
+              <input id="songBpm" type="number" min="50" max="160" value="96" />
+            </div>
+          </div>
+
+          <div class="spec-box">
+            <strong>Jesse Voice &amp; Taste-Line Lock:</strong> Pure low tone with bright air riding on top, dry, clear, ringing · No echo multiplying breath · No 4.6 Hz tremor · Low and narrow phrasing sitting <em>inside</em> warm sub, frame drum, bowed metal, and dry guitar. Never circus.
+          </div>
+
+          <div class="btn-row">
+            <button id="btnGenerateSong" class="btn btn-primary">Generate Song (ACE-Step)</button>
+            <button id="btnLoadSongDemo" class="btn btn-quiet" title="Load First Light lyrics">Reset to First Light</button>
+          </div>
+
+          <div id="songStatus" class="status-line"></div>
+        </div>
+
+        <!-- Preview / Download / Keep Column -->
+        <div class="card">
+          <h2>Listen &amp; Keep</h2>
+          <p class="subtitle">Hear the render on headphones before keeping it in the Grove Library.</p>
+
+          <div id="songPreviewEmpty" class="spec-box">
+            No new song generated in this session yet. Press <strong>Generate Song (ACE-Step)</strong> on the left to build one, or attach a local audio file in the Grove Library.
+          </div>
+
+          <div id="songPreviewReady" class="hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong id="previewTitle" class="serif" style="color:var(--fire-gold); font-size:1.1rem;"></strong>
+              <span id="previewEngineBadge" class="badge badge-amber"></span>
+            </div>
+            <p id="previewMeta" class="song-meta" style="margin:4px 0 10px;"></p>
+
+            <audio id="songAudioPlayer" controls></audio>
+
+            <div class="btn-row" style="margin-top:14px;">
+              <button id="btnKeepInLibrary" class="btn btn-primary">Keep in Grove Library</button>
+              <a id="btnDownloadAudio" class="btn" download="grove-song.wav">Download Audio</a>
+            </div>
+          </div>
+
+          <div style="margin-top:22px;">
+            <label>ACE-Step Conditioning Payload (Sent to Engine)</label>
+            <pre id="acePayloadPreview" style="margin:0; padding:12px; border-radius:10px; background:rgba(10,8,16,0.85); border:1px solid var(--border-soft); color:#cfc6db; font-size:0.78rem; overflow-x:auto; white-space:pre-wrap;"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- AREA 2: MUSIC-VIDEO AREA -->
+    <!-- ===================================================================== -->
+    <section id="videoArea" class="area">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Build a Music Video</h2>
+          <p class="subtitle">Pick a song from the Grove Library, pick a look, and time the Grove scene to the vocal lines.</p>
+
+          <label for="videoSongSelect">1. Pick Song from Grove Library</label>
+          <select id="videoSongSelect"></select>
+
+          <label for="videoLookSelect">2. Pick a Look</label>
+          <select id="videoLookSelect">
+            <option value="grove_dusk_full">Full Grove Arc (Phoenix Emblem Open → Dusk &amp; Band Live → Violet Lift → 369 Close)</option>
+            <option value="grove_dusk">The Grove at Dusk (Fire Left, Stream Right, String Lights)</option>
+            <option value="band_live">The Band Live in One Scene (All 8 Members, Firelight &amp; Violet Wash)</option>
+            <option value="emblem_369">Gold Phoenix Emblem Opening &amp; Golden 369 Close</option>
+          </select>
+
+          <div class="row-2">
+            <div>
+              <label for="videoToggleEmblem">Opening Emblem</label>
+              <select id="videoToggleEmblem">
+                <option value="yes">Gold Phoenix Emblem Opening (On)</option>
+                <option value="no">Straight Into the Grove (Off)</option>
+              </select>
+            </div>
+            <div>
+              <label for="videoToggle369">Closing Emblem</label>
+              <select id="videoToggle369">
+                <option value="yes">Golden 369 Close (On)</option>
+                <option value="no">Gentle Dusk Fade (Off)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="videoAudioAttachBox" class="spec-box">
+            <div id="videoAudioState">Selected song audio status...</div>
+            <div style="margin-top:8px;">
+              <label for="videoLocalAudioInput" style="margin-bottom:4px;">Attach Local Audio (.mp3 / .wav) to this Song (Private)</label>
+              <input id="videoLocalAudioInput" type="file" accept="audio/*" style="font-size:0.84rem; color:var(--text-muted);" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnPreviewVideo" class="btn btn-primary">Preview Video</button>
+            <button id="btnStopVideo" class="btn btn-quiet">Pause / Reset</button>
+            <button id="btnRenderVideo" class="btn btn-violet">Build &amp; Export Video (.webm)</button>
+          </div>
+
+          <div id="videoStatus" class="status-line"></div>
+
+          <div id="videoExportReady" class="hidden" style="margin-top:12px;">
+            <label>Rendered Video</label>
+            <video id="exportedVideoPlayer" controls></video>
+            <div class="btn-row" style="margin-top:10px;">
+              <a id="btnDownloadVideo" class="btn btn-primary" download="grove-music-video.webm">Download Video</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Stage Canvas & Timed Lyric Scenes -->
+        <div class="card">
+          <h2>Grove Stage Preview</h2>
+          <p class="subtitle">Fire on the left · Stream on the right · Phoenix center at mic · Violet wash on the lift.</p>
+
+          <div class="stage-wrap">
+            <canvas id="groveCanvas" width="1280" height="720"></canvas>
+          </div>
+
+          <div class="band-strip" aria-label="Phoenix Grove Collective">
+            <span class="member-chip"><strong>Phoenix</strong> · Voice (Center)</span>
+            <span class="member-chip"><strong>Ash</strong> · Drums</span>
+            <span class="member-chip"><strong>Bram</strong> · Bass</span>
+            <span class="member-chip"><strong>Juno</strong> · Synth</span>
+            <span class="member-chip"><strong>Wren</strong> · Flute &amp; Harmony</span>
+            <span class="member-chip"><strong>Vela</strong> · Cello</span>
+            <span class="member-chip"><strong>Kade</strong> · Percussion &amp; Frame Drum</span>
+            <span class="member-chip"><strong>Denver</strong> · Piano &amp; Voice</span>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label>Scenes Timed to Vocal Lines</label>
+            <div id="sceneTimeline" class="timeline-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GROVE LIBRARY -->
+    <!-- ===================================================================== -->
+    <section id="libraryArea" class="area">
+      <div class="card">
+        <h2>Private Grove Library</h2>
+        <p class="subtitle">Your songs live privately in this browser. Select any song to send it to the Music-Video Area or attach local audio.</p>
+        <div id="libraryList" class="library-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ENGINE PLUG-INS (CLEAR PLACEHOLDER CONTRACTS) -->
+    <!-- ===================================================================== -->
+    <section id="engineArea" class="area">
+      <div class="grid-2">
+        <div class="card">
+          <h2>ACE-Step Vocal Engine (Placeholder Slot)</h2>
+          <p class="subtitle">Built for your open-source ACE-Step text-to-song model. Nothing connects externally unless you enter a local endpoint below.</p>
+
+          <label for="aceEndpointInput">Optional Local ACE-Step Endpoint URL (leave blank for built-in local F-minor preview)</label>
+          <input id="aceEndpointInput" type="url" placeholder="e.g. http://127.0.0.1:7865/api/generate" />
+
+          <label for="videoEndpointInput">Optional External Video Engine Endpoint URL (leave blank for built-in Canvas + WebM renderer)</label>
+          <input id="videoEndpointInput" type="url" placeholder="e.g. http://127.0.0.1:7866/api/render-video" />
+
+          <div class="btn-row">
+            <button id="btnSaveEndpoints" class="btn btn-primary">Save Local Endpoints</button>
+            <button id="btnClearEndpoints" class="btn btn-quiet">Use Built-In Offline Preview</button>
+          </div>
+          <div id="engineStatus" class="status-line"></div>
+        </div>
+
+        <div class="card">
+          <h2>Placeholder Function Contracts</h2>
+          <p class="subtitle">Exact function names, inputs, and outputs inside <code>window.GroveEngines</code>.</p>
+          <div class="spec-box">
+            <strong>1. window.GroveEngines.generateSongWithACEStep(params)</strong><br/>
+            <em>Inputs:</em> <code>{ title, lyrics, style, mood, voiceGender, key, bpm, jesseVoiceSpec, tasteLineNegatives }</code><br/>
+            <em>Outputs (Promise):</em> <code>{ audioBlob, audioUrl, mimeType, durationSec, lyricTimings, engineName }</code><br/>
+            <em>Note:</em> Built-in offline fallback returns a clean F-minor <code>audio/wav</code> preview; your ACE-Step server/adapter should return <code>audio/mpeg</code> (MP3) + optional <code>lyricTimings</code>.
+          </div>
+          <div class="spec-box">
+            <strong>2. window.GroveEngines.renderMusicVideo(params)</strong><br/>
+            <em>Inputs:</em> <code>{ song, look, openingEmblem, closing369, scenePlan, width, height }</code><br/>
+            <em>Outputs (Promise):</em> <code>{ videoBlob, videoUrl, mimeType, engineName }</code><br/>
+            <em>Note:</em> Built-in renderer draws all 8 band members, dusk fire/stream, violet lift, and 369 close onto Canvas and exports real <code>video/webm</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PRIVATE STATE & SEEDED GROVE COLLECTIVE SONGS
+    // =========================================================================
+    const STORAGE_KEY = "grove_studio_private_library_v1";
+    const ENDPOINT_KEY = "grove_studio_local_endpoints_v1";
+
+    const COLLECTIVE = [
+      { name: "Kade", role: "Frame Drum", x: 0.24, y: 0.67, color: "#d69458" },
+      { name: "Ash", role: "Drums", x: 0.31, y: 0.60, color: "#c28562" },
+      { name: "Bram", role: "Bass", x: 0.38, y: 0.63, color: "#9c8ec9" },
+      { name: "Vela", role: "Cello", x: 0.44, y: 0.68, color: "#e0ad6b" },
+      { name: "Phoenix", role: "Voice", x: 0.50, y: 0.63, color: "#f5c66e", isCenter: true },
+      { name: "Wren", role: "Flute & Harmony", x: 0.58, y: 0.66, color: "#b5d1e6" },
+      { name: "Denver", role: "Piano & Voice", x: 0.66, y: 0.61, color: "#e2b878" },
+      { name: "Juno", role: "Synth", x: 0.74, y: 0.67, color: "#9c7ff5" }
+    ];
+
+    const JESSE_VOICE_SPEC = {
+      tone: "pure low tone with bright air riding on top",
+      clarity: "dry, clear, ringing",
+      echoRule: "no echo multiplying the breath (0% wow/flutter, echo LP <= 2.8 kHz)",
+      stabilityRule: "no 4.6 Hz syllable tremor",
+      delivery: "singing low and narrow, sitting inside the bed (-0.4 dB gap)"
+    };
+
+    const TASTE_LINE_NEGATIVES = [
+      "no bouncy rhythm",
+      "no hopping playful intervals",
+      "no voice shouting over a thin bed",
+      "no circus energy, never theatrical"
+    ];
+
+    const DEFAULT_SONGS = [
+      {
+        id: "seed-light-comes-home",
+        title: "Light Comes Home",
+        key: "F minor",
+        bpm: 125,
+        style: "Grove Dusk (Dark Earth to Light)",
+        mood: "Dusk to Violet Lift",
+        voiceGender: "female",
+        tag: "The Keeper",
+        durationSec: 36,
+        lyrics: [
+          "Light is out there calling me",
+          "Through the dark it finds the road",
+          "Every step is one I know",
+          "The grove is waiting, warm and low",
+          "Light is rising, soft and slow",
+          "Light comes home, light comes home",
+          "And the light is home to stay"
+        ].join("\n")
+      },
+      {
+        id: "seed-first-light",
+        title: "First Light",
+        key: "F minor",
+        bpm: 96,
+        style: "Half-Time Anchor & Lift",
+        mood: "Warm & Grounded",
+        voiceGender: "female",
+        tag: "Building Now",
+        durationSec: 28,
+        lyrics: [
+          "Gold light breaking through the trees",
+          "Slow over dark earth, warm and low",
+          "Wait by the water till the morning breaks",
+          "And the night lets go"
+        ].join("\n")
+      },
+      {
+        id: "seed-homeward",
+        title: "Homeward",
+        key: "F minor",
+        bpm: 96,
+        style: "Grove Dusk (Dark Earth to Light)",
+        mood: "Warm & Grounded",
+        voiceGender: "female",
+        tag: "Grove Catalog",
+        durationSec: 26,
+        lyrics: [
+          "Turn from the wind toward the fire",
+          "Follow the stream back to the pines",
+          "Warm earth holding steady underneath",
+          "Homeward through the quiet night"
+        ].join("\n")
+      },
+      {
+        id: "seed-warm-light",
+        title: "Warm Light",
+        key: "F minor",
+        bpm: 96,
+        style: "Intimate Acoustic Clearing",
+        mood: "Still Water",
+        voiceGender: "female",
+        tag: "Grove Catalog",
+        durationSec: 26,
+        lyrics: [
+          "Warm light resting on the cedar floor",
+          "Voices low beside the ember glow",
+          "Nothing hurried, nothing loud",
+          "Only dusk turning slow to gold"
+        ].join("\n")
+      },
+      {
+        id: "seed-ameonna",
+        title: "Ameonna Reconstruction",
+        key: "F minor",
+        bpm: 96,
+        style: "Living Texture (Forest Dawn)",
+        mood: "Patient & Ritualistic",
+        voiceGender: "female",
+        tag: "Living Texture",
+        durationSec: 32,
+        lyrics: [
+          "Rain under cedar, heartbeat in the soil",
+          "Cold steel shimmer on the morning air",
+          "Soft shadow falling behind dry strings",
+          "Dawn breaking quiet through the rain"
+        ].join("\n")
+      }
+    ];
+
+    // In-memory audio blob/url cache for this private session
+    const sessionAudioMap = new Map();
+    let currentGeneratedSong = null;
+
+    function loadLibrary() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_SONGS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_SONGS];
+      } catch {
+        return [...DEFAULT_SONGS];
+      }
+    }
+
+    function saveLibrary(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.warn("Could not persist Grove library metadata locally:", err);
+      }
+    }
+
+    function loadEndpoints() {
+      try {
+        return JSON.parse(localStorage.getItem(ENDPOINT_KEY) || "{}") || {};
+      } catch {
+        return {};
+      }
+    }
+
+    let groveLibrary = loadLibrary();
+
+    // =========================================================================
+    // 2. ENGINE PLACEHOLDERS (ACE-STEP & VIDEO RENDERER)
+    // =========================================================================
+
+    /**
+     * Synthesizes a clean, gentle offline F-minor WAV preview (Fm -> Db -> Bb -> C)
+     * strictly as a local placeholder when no external ACE-Step server is wired up.
+     */
+    function buildOfflineGroveWavPlaceholder(params) {
+      const sr = 44100;
+      const lines = params.lyrics.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const secPerLine = Math.max(3.5, (60 / (params.bpm || 96)) * 6);
+      const totalSec = Math.max(18, Math.min(48, 4 + lines.length * secPerLine + 4));
+      const n = Math.floor(sr * totalSec);
+      const buf = new Float32Array(n);
+
+      // F minor progression: Fm -> Db -> Bb(D natural lift) -> C
+      const chords = [
+        [87.31, 174.61, 261.63, 311.13],
+        [69.30, 138.59, 207.65, 261.63],
+        [58.27, 116.54, 174.61, 293.66],
+        [65.41, 130.81, 196.00, 261.63]
+      ];
+      const chordSec = totalSec / chords.length;
+      const beatSec = 60 / (params.bpm || 96);
+
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        const cIdx = Math.min(chords.length - 1, Math.floor(t / chordSec));
+        const chord = chords[cIdx];
+
+        // Warm sub + gentle open-5th pad
+        let sample = 0;
+        sample += 0.22 * Math.sin(2 * Math.PI * chord[0] * t);
+        sample += 0.10 * Math.sin(2 * Math.PI * chord[1] * t);
+        sample += 0.06 * Math.sin(2 * Math.PI * chord[2] * t);
+        sample += 0.04 * Math.sin(2 * Math.PI * chord[3] * t);
+
+        // Soft Kade half-time heartbeat on every 2nd beat
+        const beatPos = (t % (beatSec * 2));
+        if (beatPos < 0.22) {
+          const env = Math.exp(-beatPos * 22);
+          const pitchDrop = 75 - beatPos * 120;
+          sample += 0.18 * env * Math.sin(2 * Math.PI * Math.max(42, pitchDrop) * beatPos);
+        }
+
+        // Gentle fade in/out
+        let env = 1.0;
+        if (t < 1.2) env = t / 1.2;
+        else if (t > totalSec - 2.0) env = Math.max(0, (totalSec - t) / 2.0);
+
+        buf[i] = Math.max(-0.92, Math.min(0.92, sample * env));
+      }
+
+      // Encode 16-bit PCM WAV
+      const wavBuffer = new ArrayBuffer(44 + n * 2);
+      const view = new DataView(wavBuffer);
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + n * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, n * 2, true);
+
+      for (let i = 0; i < n; i++) {
+        view.setInt16(44 + i * 2, Math.round(buf[i] * 32767), true);
+      }
+
+      const audioBlob = new Blob([wavBuffer], { type: "audio/wav" });
+      const lyricTimings = buildLyricTimings(lines, totalSec);
+
+      return {
+        audioBlob,
+        audioUrl: URL.createObjectURL(audioBlob),
+        mimeType: "audio/wav",
+        durationSec: totalSec,
+        lyricTimings,
+        engineName: "Local F-minor Placeholder (No ACE-Step Connected)"
+      };
+    }
+
+    function buildLyricTimings(lines, durationSec) {
+      if (!lines.length) return [];
+      const introPad = Math.min(4.0, durationSec * 0.14);
+      const outroPad = Math.min(4.0, durationSec * 0.14);
+      const activeSpan = Math.max(4.0, durationSec - introPad - outroPad);
+      const step = activeSpan / lines.length;
+      return lines.map((line, idx) => ({
+        text: line,
+        startSec: Number((introPad + idx * step).toFixed(2)),
+        endSec: Number((introPad + (idx + 1) * step).toFixed(2))
+      }));
+    }
+
+    window.GroveEngines = {
+      /**
+       * PLACEHOLDER HOOK #1 — ACE-Step Text-to-Song Vocal Engine
+       *
+       * @param {Object} params
+       * @param {string} params.title
+       * @param {string} params.lyrics
+       * @param {string} params.style
+       * @param {string} params.mood
+       * @param {"female"|"male"} params.voiceGender
+       * @param {string} params.key
+       * @param {number} params.bpm
+       * @param {Object} params.jesseVoiceSpec
+       * @param {string[]} params.tasteLineNegatives
+       * @returns {Promise<{audioBlob: Blob, audioUrl: string, mimeType: string, durationSec: number, lyricTimings: Array, engineName: string}>}
+       */
+      async generateSongWithACEStep(params) {
+        const endpoints = loadEndpoints();
+        if (endpoints.aceStepUrl) {
+          const res = await fetch(endpoints.aceStepUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(params)
+          });
+          if (!res.ok) {
+            throw new Error(`ACE-Step endpoint returned HTTP ${res.status}`);
+          }
+          const contentType = res.headers.get("content-type") || "";
+          if (contentType.includes("application/json")) {
+            const data = await res.json();
+            const audioRes = await fetch(data.audioUrl);
+            const audioBlob = await audioRes.blob();
+            return {
+              audioBlob,
+              audioUrl: URL.createObjectURL(audioBlob),
+              mimeType: audioBlob.type || "audio/mpeg",
+              durationSec: Number(data.durationSec || 60),
+              lyricTimings: data.lyricTimings || [],
+              engineName: "ACE-Step Local Server"
+            };
+          } else {
+            const audioBlob = await res.blob();
+            return {
+              audioBlob,
+              audioUrl: URL.createObjectURL(audioBlob),
+              mimeType: audioBlob.type || "audio/mpeg",
+              durationSec: 60,
+              lyricTimings: [],
+              engineName: "ACE-Step Local Server"
+            };
+          }
+        }
+
+        // Offline Placeholder fallback (no external calls made)
+        return buildOfflineGroveWavPlaceholder(params);
+      },
+
+      /**
+       * PLACEHOLDER HOOK #2 — External Music-Video Engine (Optional)
+       *
+       * @param {Object} params
+       * @param {Object} params.song
+       * @param {string} params.look
+       * @param {boolean} params.openingEmblem
+       * @param {boolean} params.closing369
+       * @param {Array}  params.scenePlan
+       * @param {number} params.width
+       * @param {number} params.height
+       * @returns {Promise<{videoBlob: Blob, videoUrl: string, mimeType: string, engineName: string}>}
+       */
+      async renderMusicVideo(params) {
+        const endpoints = loadEndpoints();
+        if (endpoints.videoUrl) {
+          const res = await fetch(endpoints.videoUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: params.song.title,
+              look: params.look,
+              openingEmblem: params.openingEmblem,
+              closing369: params.closing369,
+              scenePlan: params.scenePlan,
+              width: params.width,
+              height: params.height
+            })
+          });
+          if (!res.ok) throw new Error(`Video engine returned HTTP ${res.status}`);
+          const videoBlob = await res.blob();
+          return {
+            videoBlob,
+            videoUrl: URL.createObjectURL(videoBlob),
+            mimeType: videoBlob.type || "video/mp4",
+            engineName: "External Video Engine"
+          };
+        }
+
+        // Built-in Canvas + MediaRecorder WebM Renderer
+        return renderCanvasVideoToWebm(params);
+      }
+    };
+
+    // =========================================================================
+    // 3. TAB NAVIGATION
+    // =========================================================================
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const areas = document.querySelectorAll(".area");
+
+    function switchTab(tabId) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      areas.forEach(a => a.classList.toggle("active", a.id === tabId));
+      if (tabId === "videoArea") {
+        refreshVideoSongSelector();
+        renderStaticStageFrame();
+      }
+      if (tabId === "libraryArea") {
+        renderLibraryList();
+      }
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    // =========================================================================
+    // 4. AREA 1 — SONG-MAKING LOGIC
+    // =========================================================================
+    const elTitle = document.getElementById("songTitle");
+    const elLyrics = document.getElementById("songLyrics");
+    const elStyle = document.getElementById("songStyle");
+    const elMood = document.getElementById("songMood");
+    const elVoice = document.getElementById("songVoice");
+    const elKey = document.getElementById("songKey");
+    const elBpm = document.getElementById("songBpm");
+    const elPayload = document.getElementById("acePayloadPreview");
+    const elSongStatus = document.getElementById("songStatus");
+
+    function buildAceStepParams() {
+      return {
+        title: elTitle.value.trim() || "Untitled Grove Song",
+        lyrics: elLyrics.value.trim(),
+        style: elStyle.value,
+        mood: elMood.value,
+        voiceGender: elVoice.value,
+        key: elKey.value.trim() || "F minor",
+        bpm: Number(elBpm.value) || 96,
+        jesseVoiceSpec: JESSE_VOICE_SPEC,
+        tasteLineNegatives: TASTE_LINE_NEGATIVES
+      };
+    }
+
+    function updatePayloadPreview() {
+      const p = buildAceStepParams();
+      elPayload.textContent = JSON.stringify({
+        engine: "ACE-Step (slot)",
+        title: p.title,
+        key: p.key,
+        bpm: p.bpm,
+        style: p.style,
+        mood: p.mood,
+        voice: `${p.voiceGender} · ${JESSE_VOICE_SPEC.tone}, ${JESSE_VOICE_SPEC.clarity}`,
+        guardrails: [JESSE_VOICE_SPEC.echoRule, JESSE_VOICE_SPEC.stabilityRule, ...TASTE_LINE_NEGATIVES],
+        lyricsLines: p.lyrics.split(/\n+/).filter(Boolean).length
+      }, null, 2);
+    }
+
+    [elTitle, elLyrics, elStyle, elMood, elVoice, elKey, elBpm].forEach(el => {
+      el.addEventListener("input", updatePayloadPreview);
+      el.addEventListener("change", updatePayloadPreview);
+    });
+    updatePayloadPreview();
+
+    document.getElementById("btnLoadSongDemo").addEventListener("click", () => {
+      const firstLight = DEFAULT_SONGS[1];
+      elTitle.value = firstLight.title;
+      elLyrics.value = firstLight.lyrics;
+      elStyle.value = firstLight.style;
+      elMood.value = firstLight.mood;
+      elVoice.value = firstLight.voiceGender;
+      elKey.value = firstLight.key;
+      elBpm.value = firstLight.bpm;
+      updatePayloadPreview();
+      elSongStatus.textContent = "Loaded First Light.";
+    });
+
+    document.getElementById("btnGenerateSong").addEventListener("click", async () => {
+      const params = buildAceStepParams();
+      if (!params.lyrics) {
+        elSongStatus.textContent = "Please write or paste at least one lyric line first.";
+        return;
+      }
+
+      const btn = document.getElementById("btnGenerateSong");
+      btn.disabled = true;
+      elSongStatus.textContent = "Building song in the Grove...";
+
+      try {
+        const result = await window.GroveEngines.generateSongWithACEStep(params);
+        const songId = `grove-${Date.now()}`;
+        const safeName = params.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "grove-song";
+        const ext = result.mimeType.includes("mpeg") || result.mimeType.includes("mp3") ? "mp3" : "wav";
+
+        currentGeneratedSong = {
+          id: songId,
+          title: params.title,
+          key: params.key,
+          bpm: params.bpm,
+          style: params.style,
+          mood: params.mood,
+          voiceGender: params.voiceGender,
+          lyrics: params.lyrics,
+          durationSec: result.durationSec,
+          lyricTimings: result.lyricTimings,
+          tag: "New Grove Cut"
+        };
+        sessionAudioMap.set(songId, {
+          blob: result.audioBlob,
+          url: result.audioUrl,
+          mimeType: result.mimeType,
+          durationSec: result.durationSec
+        });
+
+        document.getElementById("songPreviewEmpty").classList.add("hidden");
+        document.getElementById("songPreviewReady").classList.remove("hidden");
+        document.getElementById("previewTitle").textContent = params.title;
+        document.getElementById("previewEngineBadge").textContent = result.engineName;
+        document.getElementById("previewMeta").textContent =
+          `${params.key} · ${params.bpm} BPM · ${params.voiceGender} · ${params.mood}`;
+
+        const player = document.getElementById("songAudioPlayer");
+        player.src = result.audioUrl;
+
+        const dl = document.getElementById("btnDownloadAudio");
+        dl.href = result.audioUrl;
+        dl.download = `${safeName}.${ext}`;
+        dl.textContent = ext === "mp3" ? "Download MP3" : "Download Audio (.wav preview)";
+
+        elSongStatus.textContent = `Ready to hear (${result.durationSec.toFixed(1)}s). Kept private until you save or export.`;
+      } catch (err) {
+        elSongStatus.textContent = `Generation paused: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btnKeepInLibrary").addEventListener("click", () => {
+      if (!currentGeneratedSong) return;
+      const existing = groveLibrary.findIndex(s => s.id === currentGeneratedSong.id);
+      if (existing === -1) {
+        groveLibrary.unshift(currentGeneratedSong);
+      } else {
+        groveLibrary[existing] = currentGeneratedSong;
+      }
+      saveLibrary(groveLibrary);
+      refreshLibraryCount();
+      refreshVideoSongSelector(currentGeneratedSong.id);
+      elSongStatus.textContent = `"${currentGeneratedSong.title}" kept privately in the Grove Library.`;
+    });
+
+    // =========================================================================
+    // 5. GROVE LIBRARY & LOCAL AUDIO ATTACHMENT
+    // =========================================================================
+    function refreshLibraryCount() {
+      document.getElementById("libCount").textContent = String(groveLibrary.length);
+    }
+
+    function renderLibraryList() {
+      const box = document.getElementById("libraryList");
+      box.innerHTML = "";
+      groveLibrary.forEach(song => {
+        const hasAudio = sessionAudioMap.has(song.id);
+        const div = document.createElement("div");
+        div.className = "song-item";
+        div.innerHTML = `
+          <div class="song-head">
+            <span class="song-title">${escapeHtml(song.title)}</span>
+            <span class="badge ${hasAudio ? "badge-amber" : ""}">${hasAudio ? "Audio Ready" : escapeHtml(song.tag || "Lyrics Ready")}</span>
+          </div>
+          <div class="song-meta">${escapeHtml(song.key || "F minor")} · ${song.bpm || 96} BPM · ${escapeHtml(song.style || "Grove Dusk")}</div>
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="btn btn-quiet" data-action="video" data-id="${song.id}">Open in Video Area</button>
+            <button class="btn btn-quiet" data-action="edit" data-id="${song.id}">Load into Song Maker</button>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+
+      box.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const song = groveLibrary.find(s => s.id === btn.dataset.id);
+          if (!song) return;
+          if (btn.dataset.action === "video") {
+            switchTab("videoArea");
+            document.getElementById("videoSongSelect").value = song.id;
+            onVideoSongChanged();
+          } else {
+            elTitle.value = song.title;
+            elLyrics.value = song.lyrics || "";
+            elKey.value = song.key || "F minor";
+            elBpm.value = song.bpm || 96;
+            if (song.style) elStyle.value = song.style;
+            if (song.mood) elMood.value = song.mood;
+            if (song.voiceGender) elVoice.value = song.voiceGender;
+            updatePayloadPreview();
+            switchTab("songArea");
+          }
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // =========================================================================
+    // 6. AREA 2 — MUSIC-VIDEO ENGINE & GROVE STAGE RENDERER
+    // =========================================================================
+    const elVideoSong = document.getElementById("videoSongSelect");
+    const elVideoLook = document.getElementById("videoLookSelect");
+    const elToggleEmblem = document.getElementById("videoToggleEmblem");
+    const elToggle369 = document.getElementById("videoToggle369");
+    const elVideoAudioState = document.getElementById("videoAudioState");
+    const elVideoStatus = document.getElementById("videoStatus");
+    const elTimeline = document.getElementById("sceneTimeline");
+    const canvas = document.getElementById("groveCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let previewAnimId = null;
+    let previewAudioEl = null;
+    let previewStartPerf = 0;
+
+    function refreshVideoSongSelector(selectId = null) {
+      const currentVal = selectId || elVideoSong.value;
+      elVideoSong.innerHTML = "";
+      groveLibrary.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.title} (${s.key || "F minor"} · ${s.bpm || 96} BPM)`;
+        elVideoSong.appendChild(opt);
+      });
+      if (currentVal && groveLibrary.some(s => s.id === currentVal)) {
+        elVideoSong.value = currentVal;
+      }
+      onVideoSongChanged();
+    }
+
+    function getSelectedVideoSong() {
+      return groveLibrary.find(s => s.id === elVideoSong.value) || groveLibrary[0];
+    }
+
+    function buildScenePlan(song) {
+      const lines = (song.lyrics || "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const audioEntry = sessionAudioMap.get(song.id);
+      const totalSec = (audioEntry && audioEntry.durationSec) || song.durationSec || Math.max(20, lines.length * 4 + 8);
+
+      const useEmblem = elToggleEmblem.value === "yes" && elVideoLook.value !== "grove_dusk";
+      const use369 = elToggle369.value === "yes" && elVideoLook.value !== "grove_dusk";
+
+      const openDur = useEmblem ? Math.min(4.2, totalSec * 0.16) : 0;
+      const closeDur = use369 ? Math.min(4.5, totalSec * 0.17) : 0;
+      const midSpan = Math.max(4, totalSec - openDur - closeDur);
+      const lineStep = lines.length ? midSpan / lines.length : midSpan;
+
+      const scenes = [];
+      if (useEmblem) {
+        scenes.push({
+          type: "emblem_open",
+          label: "Gold Phoenix Emblem Opening",
+          lyric: "",
+          startSec: 0,
+          endSec: openDur
+        });
+      }
+
+      if (lines.length) {
+        lines.forEach((line, idx) => {
+          const s = openDur + idx * lineStep;
+          const e = openDur + (idx + 1) * lineStep;
+          const progress = (s + e) / 2 / totalSec;
+          const isLift = progress >= 0.56 && progress <= 0.84;
+          scenes.push({
+            type: isLift ? "violet_lift" : "grove_live",
+            label: isLift ? "Violet Wash Lift · Band Live" : "Grove at Dusk · Band Live",
+            lyric: line,
+            startSec: s,
+            endSec: e
+          });
+        });
+      } else {
+        scenes.push({
+          type: "grove_live",
+          label: "Grove at Dusk · Band Live",
+          lyric: song.title,
+          startSec: openDur,
+          endSec: openDur + midSpan
+        });
+      }
+
+      if (use369) {
+        scenes.push({
+          type: "golden_369_close",
+          label: "Golden 369 Close",
+          lyric: "",
+          startSec: totalSec - closeDur,
+          endSec: totalSec
+        });
+      }
+
+      return { totalSec, scenes };
+    }
+
+    function renderSceneTimeline(plan, currentTime = -1) {
+      elTimeline.innerHTML = "";
+      plan.scenes.forEach((sc, idx) => {
+        const active = currentTime >= sc.startSec && currentTime < sc.endSec;
+        const row = document.createElement("div");
+        row.className = `scene-row ${active ? "active-scene" : ""}`;
+        const text = sc.lyric ? `"${sc.lyric}"` : sc.label;
+        row.innerHTML = `
+          <span>${idx + 1}. ${escapeHtml(text)}</span>
+          <span>${sc.startSec.toFixed(1)}s – ${sc.endSec.toFixed(1)}s</span>
+        `;
+        elTimeline.appendChild(row);
+      });
+    }
+
+    function onVideoSongChanged() {
+      stopVideoPreview();
+      const song = getSelectedVideoSong();
+      if (!song) return;
+      const audioEntry = sessionAudioMap.get(song.id);
+      if (audioEntry) {
+        elVideoAudioState.innerHTML = `<strong>Audio Ready:</strong> "${escapeHtml(song.title)}" (${audioEntry.durationSec.toFixed(1)}s · ${escapeHtml(audioEntry.mimeType)}).`;
+      } else {
+        elVideoAudioState.innerHTML = `<strong>No audio attached yet</strong> for "${escapeHtml(song.title)}". Preview runs cleanly with timed visuals, or attach a local <code>.mp3</code>/<code>.wav</code> below (or generate one in the Song-Making Area).`;
+      }
+      const plan = buildScenePlan(song);
+      renderSceneTimeline(plan);
+      renderStaticStageFrame();
+    }
+
+    [elVideoSong, elVideoLook, elToggleEmblem, elToggle369].forEach(el =>
+      el.addEventListener("change", onVideoSongChanged)
+    );
+
+    // Attach local audio file onto any library song (stays 100% local)
+    document.getElementById("videoLocalAudioInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const song = getSelectedVideoSong();
+      if (!file || !song) return;
+
+      const url = URL.createObjectURL(file);
+      const probe = new Audio();
+      probe.src = url;
+      probe.addEventListener("loadedmetadata", () => {
+        const dur = Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : (song.durationSec || 30);
+        sessionAudioMap.set(song.id, {
+          blob: file,
+          url,
+          mimeType: file.type || "audio/mpeg",
+          durationSec: dur
+        });
+        song.durationSec = dur;
+        saveLibrary(groveLibrary);
+        onVideoSongChanged();
+        elVideoStatus.textContent = `Loaded "${file.name}" (${dur.toFixed(1)}s) privately for "${song.title}".`;
+      }, { once: true });
+    });
+
+    // =========================================================================
+    // 7. GROVE SCENE CANVAS DRAWING (Dusk, Fire Left, Stream Right, 8 Band, Emblems)
+    // =========================================================================
+    function drawGoldPhoenixEmblem(c, cx, cy, scale, alpha) {
+      c.save();
+      c.translate(cx, cy);
+      c.scale(scale, scale);
+      c.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+      const grad = c.createRadialGradient(0, 0, 8, 0, 0, 120);
+      grad.addColorStop(0, "rgba(245, 198, 110, 0.35)");
+      grad.addColorStop(1, "rgba(232, 150, 66, 0)");
+      c.fillStyle = grad;
+      c.beginPath();
+      c.arc(0, 0, 120, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = "#f5c66e";
+      c.lineWidth = 3.2;
+      c.beginPath();
+      c.arc(0, 0, 68, 0, Math.PI * 2);
+      c.stroke();
+
+      // Wings
+      c.lineWidth = 4;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(0, -6);
+      c.bezierCurveTo(-24, -24, -52, -26, -64, -46);
+      c.bezierCurveTo(-50, -8, -28, 6, -4, 12);
+      c.moveTo(0, -6);
+      c.bezierCurveTo(24, -24, 52, -26, 64, -46);
+      c.bezierCurveTo(50, -8, 28, 6, 4, 12);
+      c.stroke();
+
+      // Crest & Tail
+      c.fillStyle = "#f5c66e";
+      c.beginPath();
+      c.moveTo(0, -52);
+      c.quadraticCurveTo(9, -28, 0, -8);
+      c.quadraticCurveTo(-9, -28, 0, -52);
+      c.fill();
+
+      c.fillStyle = "#e89642";
+      c.beginPath();
+      c.moveTo(0, 8);
+      c.lineTo(-14, 56);
+      c.lineTo(0, 42);
+      c.lineTo(14, 56);
+      c.closePath();
+      c.fill();
+
+      c.restore();
+    }
+
+    function drawGolden369Close(c, w, h, progress, songTitle) {
+      c.save();
+      const fade = progress < 0.75 ? Math.min(1, progress * 2.2) : Math.max(0, (1 - progress) / 0.25);
+      c.fillStyle = `rgba(8, 6, 13, ${0.72 * Math.min(1, progress * 2)})`;
+      c.fillRect(0, 0, w, h);
+
+      drawGoldPhoenixEmblem(c, w * 0.5, h * 0.41, 1.05, fade);
+
+      c.globalAlpha = fade;
+      c.strokeStyle = "rgba(245, 198, 110, 0.45)";
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.arc(w * 0.5, h * 0.41, 112, 0, Math.PI * 2);
+      c.stroke();
+
+      c.fillStyle = "#f5c66e";
+      c.font = "500 34px Georgia, serif";
+      c.textAlign = "center";
+      c.fillText("3  ·  6  ·  9", w * 0.5, h * 0.67);
+
+      c.fillStyle = "rgba(243, 236, 225, 0.72)";
+      c.font = "19px Georgia, serif";
+      c.fillText(`${songTitle} · Phoenix Grove Collective`, w * 0.5, h * 0.74);
+      c.restore();
+    }
+
+    function drawGroveFrame(c, w, h, tSec, plan, song) {
+      const scene = plan.scenes.find(s => tSec >= s.startSec && tSec < s.endSec) || plan.scenes[plan.scenes.length - 1];
+      const look = elVideoLook.value;
+      const liftAmt = scene.type === "violet_lift" ? 1.0 : 0.18;
+
+      // 1) Dusk Sky + Violet Wash on Lift
+      const sky = c.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#0b0814");
+      sky.addColorStop(0.52, scene.type === "violet_lift" ? "#261844" : "#181126");
+      sky.addColorStop(1, "#0d0a12");
+      c.fillStyle = sky;
+      c.fillRect(0, 0, w, h);
+
+      // Violet Lift Glow
+      const vGlow = c.createRadialGradient(w * 0.5, h * 0.34, 20, w * 0.5, h * 0.38, w * 0.55);
+      vGlow.addColorStop(0, `rgba(127, 90, 240, ${0.28 * liftAmt})`);
+      vGlow.addColorStop(1, "rgba(127, 90, 240, 0)");
+      c.fillStyle = vGlow;
+      c.fillRect(0, 0, w, h);
+
+      // Warm Center Hearth / Dawn Horizon Glow
+      const fGlow = c.createRadialGradient(w * 0.16, h * 0.72, 10, w * 0.22, h * 0.70, w * 0.45);
+      fGlow.addColorStop(0, "rgba(232, 150, 66, 0.32)");
+      fGlow.addColorStop(1, "rgba(232, 150, 66, 0)");
+      c.fillStyle = fGlow;
+      c.fillRect(0, 0, w, h);
+
+      // 2) Grove Tree Silhouettes
+      c.fillStyle = "#08060c";
+      const trunks = [0.05, 0.12, 0.21, 0.79, 0.88, 0.95];
+      trunks.forEach((tx, idx) => {
+        const x = tx * w;
+        const tw = 24 + (idx % 3) * 10;
+        c.fillRect(x - tw / 2, h * 0.08, tw, h * 0.76);
+        c.beginPath();
+        c.arc(x, h * 0.14, 72 + (idx % 2) * 26, 0, Math.PI * 2);
+        c.fill();
+      });
+
+      // Ground Earth Slope
+      const earth = c.createLinearGradient(0, h * 0.65, 0, h);
+      earth.addColorStop(0, "#120d17");
+      earth.addColorStop(1, "#060408");
+      c.fillStyle = earth;
+      c.beginPath();
+      c.moveTo(0, h * 0.68);
+      c.quadraticCurveTo(w * 0.5, h * 0.62, w, h * 0.69);
+      c.lineTo(w, h);
+      c.lineTo(0, h);
+      c.closePath();
+      c.fill();
+
+      // 3) String Lights across the Grove
+      c.save();
+      c.strokeStyle = "rgba(245, 198, 110, 0.28)";
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(w * 0.06, h * 0.22);
+      c.quadraticCurveTo(w * 0.5, h * 0.31, w * 0.94, h * 0.21);
+      c.stroke();
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        const lx = w * (0.06 + u * 0.88);
+        const sag = 4 * u * (1 - u) * h * 0.09;
+        const ly = h * 0.215 + sag;
+        const twinkle = 0.65 + 0.35 * Math.sin(tSec * 2.1 + i * 1.4);
+        c.fillStyle = `rgba(245, 198, 110, ${twinkle})`;
+        c.beginPath();
+        c.arc(lx, ly, 3.2, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = `rgba(232, 150, 66, ${0.14 * twinkle})`;
+        c.beginPath();
+        c.arc(lx, ly, 15, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+
+      // 4) Fire on the Left
+      const fx = w * 0.13;
+      const fy = h * 0.74;
+      for (let f = 0; f < 4; f++) {
+        const sway = Math.sin(tSec * (4.2 + f) + f) * 5;
+        const fh = 42 + f * 10 + Math.sin(tSec * 6 + f) * 6;
+        c.fillStyle = f < 2 ? "rgba(232, 150, 66, 0.72)" : "rgba(245, 198, 110, 0.85)";
+        c.beginPath();
+        c.moveTo(fx - 18 + f * 3, fy);
+        c.quadraticCurveTo(fx + sway, fy - fh, fx + 18 - f * 3, fy);
+        c.closePath();
+        c.fill();
+      }
+      // Rising embers
+      for (let e = 0; e < 7; e++) {
+        const cycle = ((tSec * 0.35 + e * 0.19) % 1);
+        const ex = fx + Math.sin(tSec * 2 + e * 3) * 18;
+        const ey = fy - 24 - cycle * 110;
+        c.fillStyle = `rgba(245, 198, 110, ${1 - cycle})`;
+        c.beginPath();
+        c.arc(ex, ey, 1.8, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // 5) Stream on the Right
+      c.save();
+      const streamGrad = c.createLinearGradient(w * 0.72, h * 0.68, w * 0.96, h);
+      streamGrad.addColorStop(0, "rgba(110, 148, 196, 0.28)");
+      streamGrad.addColorStop(1, "rgba(142, 184, 217, 0.42)");
+      c.fillStyle = streamGrad;
+      c.beginPath();
+      c.moveTo(w * 0.80, h * 0.67);
+      c.quadraticCurveTo(w * 0.72, h * 0.82, w * 0.84, h);
+      c.lineTo(w * 0.99, h);
+      c.quadraticCurveTo(w * 0.90, h * 0.81, w * 0.88, h * 0.67);
+      c.closePath();
+      c.fill();
+
+      // Gentle stream ripples
+      c.strokeStyle = "rgba(205, 226, 245, 0.32)";
+      c.lineWidth = 1.4;
+      for (let r = 0; r < 6; r++) {
+        const ry = h * (0.71 + r * 0.045);
+        const rx = w * (0.81 + Math.sin(tSec * 1.4 + r) * 0.015);
+        c.beginPath();
+        c.moveTo(rx, ry);
+        c.lineTo(rx + 28, ry);
+        c.stroke();
+      }
+      c.restore();
+
+      // 6) The Band Live in One Scene (All 8 Members, Phoenix Center at Mic)
+      const showBand = look !== "emblem_369";
+      if (showBand) {
+        COLLECTIVE.forEach((m, idx) => {
+          const mx = m.x * w;
+          const my = m.y * h;
+          const breathe = Math.sin(tSec * 1.6 + idx * 0.8) * 1.6;
+          const sc = m.isCenter ? 1.15 : 0.92;
+
+          // Subtle firelight or violet rim
+          c.save();
+          const aura = c.createRadialGradient(mx, my - 20, 4, mx, my - 20, 46 * sc);
+          aura.addColorStop(0, m.isCenter ? "rgba(245, 198, 110, 0.24)" : `rgba(127, 90, 240, ${0.14 * liftAmt})`);
+          aura.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = aura;
+          c.beginPath();
+          c.arc(mx, my - 20, 46 * sc, 0, Math.PI * 2);
+          c.fill();
+
+          // Silhouette figure
+          c.fillStyle = m.isCenter ? "#231a2c" : "#16111f";
+          c.strokeStyle = m.color;
+          c.lineWidth = m.isCenter ? 2.0 : 1.2;
+
+          // Body
+          c.beginPath();
+          c.moveTo(mx - 14 * sc, my + 24 * sc);
+          c.quadraticCurveTo(mx - 12 * sc, my - 16 * sc + breathe, mx, my - 18 * sc + breathe);
+          c.quadraticCurveTo(mx + 12 * sc, my - 16 * sc + breathe, mx + 14 * sc, my + 24 * sc);
+          c.closePath();
+          c.fill();
+          c.stroke();
+
+          // Head
+          c.beginPath();
+          c.arc(mx, my - 30 * sc + breathe, 9.5 * sc, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+
+          // Phoenix center mic stand
+          if (m.isCenter) {
+            c.strokeStyle = "rgba(245, 198, 110, 0.7)";
+            c.lineWidth = 1.6;
+            c.beginPath();
+            c.moveTo(mx + 11, my + 28);
+            c.lineTo(mx + 9, my - 25 + breathe);
+            c.stroke();
+          }
+
+          // Quiet name label at bottom of clearing
+          c.fillStyle = m.isCenter ? "#f5c66e" : "rgba(243, 236, 225, 0.55)";
+          c.font = m.isCenter ? "600 13px sans-serif" : "11px sans-serif";
+          c.textAlign = "center";
+          c.fillText(m.name, mx, my + 42 * sc);
+          c.restore();
+        });
+      }
+
+      // 7) Timed Lyric Subtitle
+      if (scene.lyric) {
+        const localProgress = (tSec - scene.startSec) / Math.max(0.1, scene.endSec - scene.startSec);
+        const textAlpha = Math.min(1, localProgress * 4) * Math.min(1, (1 - localProgress) * 4);
+        c.save();
+        c.globalAlpha = Math.max(0.05, textAlpha);
+        c.fillStyle = "rgba(10, 8, 16, 0.55)";
+        c.fillRect(w * 0.14, h * 0.82, w * 0.72, 58);
+        c.fillStyle = "#f5c66e";
+        c.font = "500 28px Georgia, serif";
+        c.textAlign = "center";
+        c.fillText(scene.lyric, w * 0.5, h * 0.875);
+        c.restore();
+      }
+
+      // 8) Opening Gold Phoenix Emblem Overlay
+      if (scene.type === "emblem_open") {
+        const p = (tSec - scene.startSec) / Math.max(0.1, scene.endSec - scene.startSec);
+        const alpha = p < 0.7 ? Math.min(1, p * 2.5) : Math.max(0, (1 - p) / 0.3);
+        c.save();
+        c.fillStyle = `rgba(8, 6, 13, ${0.78 * alpha})`;
+        c.fillRect(0, 0, w, h);
+        drawGoldPhoenixEmblem(c, w * 0.5, h * 0.44, 1.15 + p * 0.1, alpha);
+        c.globalAlpha = alpha;
+        c.fillStyle = "#f5c66e";
+        c.font = "30px Georgia, serif";
+        c.textAlign = "center";
+        c.fillText(song.title, w * 0.5, h * 0.69);
+        c.restore();
+      }
+
+      // 9) Golden 369 Close Overlay
+      if (scene.type === "golden_369_close") {
+        const p = (tSec - scene.startSec) / Math.max(0.1, scene.endSec - scene.startSec);
+        drawGolden369Close(c, w, h, p, song.title);
+      }
+    }
+
+    function renderStaticStageFrame() {
+      const song = getSelectedVideoSong();
+      if (!song) return;
+      const plan = buildScenePlan(song);
+      // Show mid-grove preview frame so band & lights are immediately visible
+      const sampleT = Math.min(plan.totalSec * 0.45, plan.totalSec - 0.1);
+      drawGroveFrame(ctx, canvas.width, canvas.height, sampleT, plan, song);
+    }
+
+    function stopVideoPreview() {
+      if (previewAnimId) {
+        cancelAnimationFrame(previewAnimId);
+        previewAnimId = null;
+      }
+      if (previewAudioEl) {
+        previewAudioEl.pause();
+        previewAudioEl = null;
+      }
+      const song = getSelectedVideoSong();
+      if (song) renderSceneTimeline(buildScenePlan(song), -1);
+    }
+
+    document.getElementById("btnStopVideo").addEventListener("click", () => {
+      stopVideoPreview();
+      renderStaticStageFrame();
+      elVideoStatus.textContent = "Preview paused.";
+    });
+
+    document.getElementById("btnPreviewVideo").addEventListener("click", () => {
+      stopVideoPreview();
+      const song = getSelectedVideoSong();
+      if (!song) return;
+      const plan = buildScenePlan(song);
+      const audioEntry = sessionAudioMap.get(song.id);
+
+      if (audioEntry) {
+        previewAudioEl = new Audio(audioEntry.url);
+        previewAudioEl.play().catch(() => {});
+      }
+      previewStartPerf = performance.now();
+      elVideoStatus.textContent = `Previewing "${song.title}" (${plan.totalSec.toFixed(1)}s)...`;
+
+      function step() {
+        const t = previewAudioEl && !previewAudioEl.paused
+          ? previewAudioEl.currentTime
+          : (performance.now() - previewStartPerf) / 1000;
+
+        if (t >= plan.totalSec) {
+          stopVideoPreview();
+          drawGroveFrame(ctx, canvas.width, canvas.height, plan.totalSec - 0.05, plan, song);
+          elVideoStatus.textContent = "Preview complete.";
+          return;
+        }
+        drawGroveFrame(ctx, canvas.width, canvas.height, t, plan, song);
+        renderSceneTimeline(plan, t);
+        previewAnimId = requestAnimationFrame(step);
+      }
+      previewAnimId = requestAnimationFrame(step);
+    });
+
+    // Built-in Canvas + MediaRecorder WebM Export
+    async function renderCanvasVideoToWebm(params) {
+      if (typeof MediaRecorder === "undefined" || typeof canvas.captureStream !== "function") {
+        throw new Error("Your browser does not support Canvas MediaRecorder video export.");
+      }
+
+      const { song, scenePlan } = params;
+      const totalSec = scenePlan.totalSec;
+      const audioEntry = sessionAudioMap.get(song.id);
+
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+
+      let audioCtx = null;
+      let audioSource = null;
+      if (audioEntry && audioEntry.blob) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx();
+        const arrayBuf = await audioEntry.blob.arrayBuffer();
+        const decoded = await audioCtx.decodeAudioData(arrayBuf);
+        const dest = audioCtx.createMediaStreamDestination();
+        audioSource = audioCtx.createBufferSource();
+        audioSource.buffer = decoded;
+        audioSource.connect(dest);
+        tracks.push(...dest.stream.getAudioTracks());
+      }
+
+      const combined = new MediaStream(tracks);
+      const candidates = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+      const mimeType = candidates.find(m => MediaRecorder.isTypeSupported(m)) || "video/webm";
+      const recorder = new MediaRecorder(combined, { mimeType });
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      return new Promise((resolve, reject) => {
+        recorder.onerror = err => reject(err.error || new Error("Video recording failed."));
+        recorder.onstop = () => {
+          if (audioCtx) audioCtx.close().catch(() => {});
+          const videoBlob = new Blob(chunks, { type: mimeType });
+          resolve({
+            videoBlob,
+            videoUrl: URL.createObjectURL(videoBlob),
+            mimeType,
+            engineName: "Built-In Grove Canvas Renderer"
+          });
+        };
+
+        recorder.start(250);
+        if (audioSource) audioSource.start(0);
+        const startPerf = performance.now();
+
+        function drawExport() {
+          const t = (performance.now() - startPerf) / 1000;
+          if (t >= totalSec) {
+            drawGroveFrame(ctx, canvas.width, canvas.height, totalSec - 0.05, scenePlan, song);
+            if (audioSource) {
+              try { audioSource.stop(); } catch {}
+            }
+            recorder.stop();
+            return;
+          }
+          drawGroveFrame(ctx, canvas.width, canvas.height, t, scenePlan, song);
+          renderSceneTimeline(scenePlan, t);
+          elVideoStatus.textContent = `Rendering Grove video: ${Math.min(100, Math.round((t / totalSec) * 100))}%`;
+          requestAnimationFrame(drawExport);
+        }
+        requestAnimationFrame(drawExport);
+      });
+    }
+
+    document.getElementById("btnRenderVideo").addEventListener("click", async () => {
+      stopVideoPreview();
+      const song = getSelectedVideoSong();
+      if (!song) return;
+      const plan = buildScenePlan(song);
+      const btn = document.getElementById("btnRenderVideo");
+      btn.disabled = true;
+      elVideoStatus.textContent = "Starting Grove music-video build...";
+
+      try {
+        const res = await window.GroveEngines.renderMusicVideo({
+          song,
+          look: elVideoLook.value,
+          openingEmblem: elToggleEmblem.value === "yes",
+          closing369: elToggle369.value === "yes",
+          scenePlan: plan,
+          width: canvas.width,
+          height: canvas.height
+        });
+
+        const safeName = song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "grove-video";
+        const ext = res.mimeType.includes("mp4") ? "mp4" : "webm";
+
+        document.getElementById("videoExportReady").classList.remove("hidden");
+        const vPlayer = document.getElementById("exportedVideoPlayer");
+        vPlayer.src = res.videoUrl;
+
+        const dl = document.getElementById("btnDownloadVideo");
+        dl.href = res.videoUrl;
+        dl.download = `${safeName}.${ext}`;
+
+        elVideoStatus.textContent = `Video built (${res.engineName}). Preview below or download privately.`;
+      } catch (err) {
+        elVideoStatus.textContent = `Video build paused: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // =========================================================================
+    // 8. ENGINE ENDPOINT SETTINGS (LOCAL ONLY)
+    // =========================================================================
+    const elAceInput = document.getElementById("aceEndpointInput");
+    const elVidInput = document.getElementById("videoEndpointInput");
+    const elEngineStatus = document.getElementById("engineStatus");
+
+    (function initEndpoints() {
+      const saved = loadEndpoints();
+      elAceInput.value = saved.aceStepUrl || "";
+      elVidInput.value = saved.videoUrl || "";
+    })();
+
+    document.getElementById("btnSaveEndpoints").addEventListener("click", () => {
+      localStorage.setItem(ENDPOINT_KEY, JSON.stringify({
+        aceStepUrl: elAceInput.value.trim(),
+        videoUrl: elVidInput.value.trim()
+      }));
+      elEngineStatus.textContent = "Saved local engine URLs privately in this browser.";
+    });
+
+    document.getElementById("btnClearEndpoints").addEventListener("click", () => {
+      elAceInput.value = "";
+      elVidInput.value = "";
+      localStorage.removeItem(ENDPOINT_KEY);
+      elEngineStatus.textContent = "Cleared external endpoints. Running in built-in offline mode.";
+    });
+
+    // Boot
+    refreshLibraryCount();
+    refreshVideoSongSelector();
+    renderStaticStageFrame();
+  </script>
+</body>
+</html>
