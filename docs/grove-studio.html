@@ -689,6 +689,7 @@ And the night lets go</textarea>
         <div class="card">
           <h2>ACE-Step Vocal Engine (Placeholder Slot)</h2>
           <p class="subtitle">Built for your open-source ACE-Step text-to-song model. Nothing connects externally unless you enter a local endpoint below.</p>
+          <p class="subtitle">Free, always: our ACE-Step engine lives with this app in the repo (<code>ace-step-engine/</code>) — the ACE-Step model itself is open source (Apache 2.0 / MIT, linked in the README), no per-song fee, ever. The app cannot run the model inside the browser, so to generate, start the free Colab GPU server (notebook + steps in <code>ace-step-engine/README.md</code>) and paste its URL into the ACE-Step Endpoint URL below. A free Colab session is free while it runs, but it times out — paste the new session's URL when it ends.</p>
 
           <label for="aceEndpointInput">Optional Local ACE-Step Endpoint URL (leave blank for built-in local F-minor preview)</label>
           <input id="aceEndpointInput" type="url" placeholder="e.g. http://127.0.0.1:7865/api/generate" />
