@@ -66,14 +66,15 @@
     <input type="file" id="img-input" accept="image/*" hidden>
     <img id="preview-img" alt="Uploaded image preview">
     <div id="img-status" style="color:var(--gold-soft); margin-top:10px; min-height:1.2em;"></div>
+    <button class="btn" id="auto-btn" disabled>Generate automatically</button>
     <button class="btn" id="colab-btn" disabled>Generate 3D in Colab</button>
     <button class="btn ghost" id="colab-open">Open the TripoSR notebook</button>
-    <p style="margin-top:10px">Generation runs on a free Google Colab T4 — the same run that made our textured gold emblem. No keys, no Meshy Pro.</p>
+    <p style="margin-top:10px">Two free paths, same TripoSR model. <b>Automatic</b> sends your picture straight to our Hugging Face Space and the finished model lands in the viewer below — a few generations a day per caller, and the Space has to be live (ours is still being set up, so it may say it isn't reachable for now). <b>Colab</b> is the proven path that made our gold emblem: it opens the free T4 notebook, you run the cells, and drop the finished .glb into the viewer. No keys, no Meshy Pro, either way.</p>
   </div>
 
   <div class="card">
     <h2>2 · View your GLB</h2>
-    <p>When Colab finishes, drop the finished <b>.glb</b> (or .obj) file here and see it in 3D.</p>
+    <p>When a run finishes, drop the finished <b>.glb</b> (or .obj) file here and see it in 3D — or generate automatically above and the model lands here on its own.</p>
     <div class="drop" id="glb-drop" style="margin-top:12px">
       <b>Drop a .glb or .obj here</b> or click to browse
       <div class="sub">The finished model loads straight into the viewer below</div>
@@ -245,6 +246,7 @@ const imgDrop = document.getElementById('img-drop');
 const imgInput = document.getElementById('img-input');
 const imgStatus = document.getElementById('img-status');
 const colabBtn = document.getElementById('colab-btn');
+const autoBtn = document.getElementById('auto-btn');
 let stagedImage = null;
 function handleImageFile(file) {
   if (!file || !file.type.startsWith('image/')) { imgStatus.textContent = 'That is not an image — drop a PNG or JPG.'; return; }
@@ -256,8 +258,9 @@ function handleImageFile(file) {
     img.style.display = 'block';
   };
   reader.readAsDataURL(file);
-  imgStatus.textContent = 'Ready for Colab: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+  imgStatus.textContent = 'Ready: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB) — pick Automatic or Colab below.';
   colabBtn.disabled = false;
+  autoBtn.disabled = false;
 }
 imgDrop.addEventListener('click', () => imgInput.click());
 imgInput.addEventListener('change', () => handleImageFile(imgInput.files[0]));
@@ -266,6 +269,52 @@ imgInput.addEventListener('change', () => handleImageFile(imgInput.files[0]));
 imgDrop.addEventListener('drop', (e) => handleImageFile(e.dataTransfer.files[0]));
 colabBtn.addEventListener('click', () => window.open(COLAB_URL, '_blank'));
 document.getElementById('colab-open').addEventListener('click', () => window.open(COLAB_URL, '_blank'));
+
+// ---------- Automatic generation (Hugging Face Space, adaptive) ----------
+// Calls our TripoSR Space through the Gradio JS client. The Space is not
+// live yet (new HF account — ZeroGPU hosting opens after 30 days), so this
+// fails soft: any error just tells the user to use Colab instead. No keys,
+// no tokens, no retries. Colab stays the working path. The Gradio client is
+// loaded with a dynamic import so a CDN failure cannot break the viewer.
+const HF_SPACE = 'phoenix-grove/triposr-image-to-3d';
+let autoRunning = false;
+async function generateAutomatically() {
+  if (autoRunning) return;
+  if (!stagedImage) { imgStatus.textContent = 'Drop an image in first, then generate.'; return; }
+  autoRunning = true;
+  autoBtn.disabled = true;
+  colabBtn.disabled = true;
+  imgStatus.textContent = 'Generating automatically… the first run can take 1–3 minutes while the service wakes up, then ~30–60 s. The viewer below will fill in when the model is ready.';
+  try {
+    const { Client, handle_file } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@latest/dist/index.js');
+    const app = await Client.connect(HF_SPACE);
+    const result = await app.predict('/generate_3d', {
+      image: handle_file(stagedImage),
+      mc_resolution: 256,
+      texture_resolution: 1024,
+    });
+    const glbFile = result && result.data ? result.data[0] : null;
+    const spaceStatus = result && result.data ? result.data[2] : '';
+    if (!glbFile) throw new Error(spaceStatus || 'The service returned no model file.');
+    const fileUrl = glbFile.url || glbFile.path;
+    if (!fileUrl) throw new Error(spaceStatus || 'The service returned no download link.');
+    const resp = await fetch(fileUrl);
+    if (!resp.ok) throw new Error('Could not download the finished model (HTTP ' + resp.status + ').');
+    const blob = await resp.blob();
+    const base = stagedImage.name.replace(/\.[^.]+$/, '') || 'model';
+    const file = new File([blob], base + '.glb', { type: 'model/gltf-binary' });
+    loadGLBFile(file);
+    imgStatus.textContent = 'Done — ' + (spaceStatus || 'model loaded in the viewer below.');
+  } catch (err) {
+    console.error(err);
+    imgStatus.textContent = 'The automatic service isn’t reachable right now — our Space isn’t live yet (or it’s down). Use “Generate 3D in Colab” instead — that’s the proven path that made our gold emblem.';
+  } finally {
+    autoRunning = false;
+    autoBtn.disabled = false;
+    colabBtn.disabled = false;
+  }
+}
+autoBtn.addEventListener('click', generateAutomatically);
 
 // ---------- GLB drop zone ----------
 const glbDrop = document.getElementById('glb-drop');
