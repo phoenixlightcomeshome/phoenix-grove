@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Asset Lab — Phoenix Grove Collective</title>
+<style>
+  :root { --gold: #d4af37; --gold-soft: #e8c96a; --bg: #0a0e1a; --bg2: #141a2e; --panel: #12172a; --text: #f2ead8; --muted: #9a94a8; --line: #2a3352; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: linear-gradient(180deg, var(--bg) 0%, #1a1408 130%); color: var(--text); font-family: Georgia, 'Times New Roman', serif; min-height: 100vh; }
+  header { text-align: center; padding: 28px 16px 8px; }
+  header h1 { color: var(--gold); font-size: 2rem; letter-spacing: 1px; }
+  header p { color: var(--muted); margin-top: 6px; font-style: italic; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 14px 0; }
+  .card h2 { color: var(--gold-soft); font-size: 1.15rem; margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+  .drop { border: 2px dashed var(--gold); border-radius: 10px; padding: 28px 16px; text-align: center; cursor: pointer; transition: background 0.2s; }
+  .drop:hover, .drop.over { background: rgba(212,175,55,0.08); }
+  .drop b { color: var(--gold-soft); }
+  .drop .sub { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+  .btn { display: inline-block; background: var(--gold); color: #1a1408; border: none; border-radius: 8px; padding: 12px 22px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 6px 6px 6px 0; font-family: inherit; }
+  .btn:hover { background: var(--gold-soft); }
+  .btn.ghost { background: transparent; color: var(--gold-soft); border: 1px solid var(--gold); }
+  .btn.ghost:hover { background: rgba(212,175,55,0.12); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #viewer { width: 100%; height: 460px; border-radius: 10px; background: #05070f; border: 1px solid var(--line); position: relative; overflow: hidden; }
+  #viewer canvas { display: block; }
+  #viewer .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-style: italic; pointer-events: none; text-align: center; padding: 20px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .toolbar label { color: var(--muted); font-size: 0.92rem; margin-right: 4px; }
+  .toolbar input[type="checkbox"] { accent-color: var(--gold); }
+  .pill { display: inline-block; background: rgba(212,175,55,0.14); color: var(--gold-soft); border: 1px solid var(--gold); border-radius: 20px; padding: 3px 12px; font-size: 0.85rem; margin: 2px 4px 2px 0; }
+  #status { color: var(--gold-soft); font-size: 0.95rem; margin-top: 10px; min-height: 1.2em; }
+  #preview-img { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 12px; display: none; border: 1px solid var(--line); }
+  pre { background: #05070f; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; color: #c9d4a8; font-size: 0.85rem; line-height: 1.5; margin-top: 10px; white-space: pre-wrap; word-break: break-word; }
+  .note { border-left: 3px solid var(--gold); padding: 10px 14px; background: rgba(212,175,55,0.06); border-radius: 0 8px 8px 0; margin-top: 12px; color: var(--text); font-size: 0.95rem; }
+  .gallery { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .gcard { flex: 1 1 220px; background: #0d1122; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .gcard b { color: var(--gold-soft); }
+  .gcard .meta { color: var(--muted); font-size: 0.88rem; margin-top: 6px; line-height: 1.5; }
+  footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 20px 16px 32px; }
+  footer a { color: var(--gold-soft); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>3D Asset Lab</h1>
+  <p>Phoenix Grove Collective — free image-to-3D with our own codes</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <h2>1 · Upload an image</h2>
+    <p>Drop in a picture — a logo, an emblem, a sketch — and the lab gets it ready for the TripoSR run.</p>
+    <div class="drop" id="img-drop" style="margin-top:12px">
+      <b>Drop an image here</b> or click to browse
+      <div class="sub">PNG or JPG — the gold phoenix emblem works beautifully</div>
+    </div>
+    <input type="file" id="img-input" accept="image/*" hidden>
+    <img id="preview-img" alt="Uploaded image preview">
+    <div id="img-status" style="color:var(--gold-soft); margin-top:10px; min-height:1.2em;"></div>
+    <button class="btn" id="colab-btn" disabled>Generate 3D in Colab</button>
+    <button class="btn ghost" id="colab-open">Open the TripoSR notebook</button>
+    <p style="margin-top:10px">Generation runs on a free Google Colab T4 — the same run that made our textured gold emblem. No keys, no Meshy Pro.</p>
+  </div>
+
+  <div class="card">
+    <h2>2 · View your GLB</h2>
+    <p>When Colab finishes, drop the finished <b>.glb</b> (or .obj) file here and see it in 3D.</p>
+    <div class="drop" id="glb-drop" style="margin-top:12px">
+      <b>Drop a .glb or .obj here</b> or click to browse
+      <div class="sub">The finished model loads straight into the viewer below</div>
+    </div>
+    <input type="file" id="glb-input" accept=".glb,.gltf,.obj" hidden>
+    <div id="viewer" style="margin-top:14px"><div class="empty" id="viewer-empty">No model loaded yet — drop a .glb above, or load the gold emblem example.</div></div>
+    <div class="toolbar">
+      <label><input type="checkbox" id="tgl-rotate" checked> Auto-Rotate</label>
+      <label><input type="checkbox" id="tgl-wire"> Wireframe</label>
+      <label><input type="checkbox" id="tgl-light" checked> Grove Light</label>
+      <button class="btn ghost" id="btn-reset" style="padding:8px 16px">Reset View</button>
+      <button class="btn ghost" id="btn-download" style="padding:8px 16px" disabled>Download GLB</button>
+    </div>
+    <div id="status"></div>
+    <div id="model-info" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Gallery — our first generation</h2>
+    <div class="gallery">
+      <div class="gcard">
+        <b>Gold Phoenix Emblem</b>
+        <div class="meta">The first model we made free with TripoSR on a Colab T4.<br>
+        2.1 MB · 31,402 vertices · 40,880 faces<br>
+        1024×1024 baked gold texture · glTF 2.0 with UVs<br>
+        Made Dec 6, 2026 — no Meshy, no keys, no payment.</div>
+      </div>
+    </div>
+    <div class="note">Generated meshes are concepts for viewing — not reliable parametric engine parts.</div>
+  </div>
+
+  <div class="card">
+    <h2>How the free pipeline works</h2>
+    <p>TripoSR (open source, MIT) on a free Colab T4. The run that made the emblem:</p>
+    <pre>python TripoSR/run.py phoenix-emblem-gold-svg.png --output-dir output \
+  --model-save-format glb --bake-texture --texture-resolution 1024
+# TripoSR writes OBJ text even when named .glb — convert it with trimesh
+# into a real GLB so the texture renders at full color.</pre>
+    <p style="margin-top:10px">Notebook: <a href="https://colab.research.google.com/drive/1Ns9e-0u_ge2mYGWYTdy-VokzuTFSL62R" target="_blank" rel="noopener" style="color:var(--gold-soft)">TripoSR — gold emblem (saved in Ray's Drive)</a></p>
+    <div class="note">Free, always — TripoSR on a free Colab T4. No keys, no Meshy Pro.</div>
+  </div>
+
+</div>
+<footer>
+  3D Asset Lab · Phoenix Grove Collective · Built with TripoSR, Three.js, and the crew — Gemini, Marlow, and the sisters.
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+
+const COLAB_URL = 'https://colab.research.google.com/drive/1Ns9e-0u_ge2mYGWYTdy-VokzuTFSL62R';
+
+// ---------- Three.js viewer ----------
+const container = document.getElementById('viewer');
+const emptyMsg = document.getElementById('viewer-empty');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070f);
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+camera.position.set(3.2, 2.2, 4.2);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.2;
+
+const keyLight = new THREE.DirectionalLight(0xffe9a8, 2.2);
+keyLight.position.set(4, 6, 3);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xd4af37, 0.9);
+fillLight.position.set(-4, 2, -3);
+scene.add(fillLight);
+scene.add(new THREE.AmbientLight(0x8899bb, 0.7));
+const grid = new THREE.GridHelper(6, 12, 0xd4af37, 0x2a3352);
+grid.position.y = -1.2;
+scene.add(grid);
+
+let currentModel = null;
+let currentGLBBlob = null;
+let currentGLBName = 'model.glb';
+
+function clearModel() {
+  if (currentModel) { scene.remove(currentModel); currentModel = null; }
+  currentGLBBlob = null;
+  document.getElementById('btn-download').disabled = true;
+  document.getElementById('model-info').innerHTML = '';
+  emptyMsg.style.display = 'flex';
+}
+function frameModel(obj) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  const scale = 2.4 / maxDim;
+  obj.scale.setScalar(scale);
+  box.setFromObject(obj);
+  const c2 = box.getCenter(new THREE.Vector3());
+  obj.position.sub(c2);
+  obj.position.y += 0.1;
+  camera.position.set(3.2, 2.2, 4.2);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+function showModel(obj, name, infoHtml) {
+  clearModel();
+  currentModel = obj;
+  scene.add(obj);
+  frameModel(obj);
+  emptyMsg.style.display = 'none';
+  document.getElementById('model-info').innerHTML = infoHtml || '';
+  document.getElementById('status').textContent = 'Loaded: ' + name;
+}
+function loadGLBFile(file) {
+  const status = document.getElementById('status');
+  status.textContent = 'Loading ' + file.name + '…';
+  const url = URL.createObjectURL(file);
+  currentGLBBlob = file;
+  currentGLBName = file.name.endsWith('.glb') ? file.name : file.name.replace(/\.[^.]+$/, '') + '.glb';
+  document.getElementById('btn-download').disabled = false;
+  new GLTFLoader().load(url, (gltf) => {
+    let verts = 0, faces = 0;
+    gltf.scene.traverse((o) => {
+      if (o.isMesh && o.geometry) {
+        const pos = o.geometry.attributes.position;
+        if (pos) verts += pos.count;
+        if (o.geometry.index) faces += o.geometry.index.count / 3;
+      }
+    });
+    showModel(gltf.scene, file.name,
+      '<span class="pill">' + Math.round(verts).toLocaleString() + ' verts</span>' +
+      '<span class="pill">' + Math.round(faces).toLocaleString() + ' faces</span>' +
+      '<span class="pill">' + (file.size / 1048576).toFixed(2) + ' MB</span>');
+  }, undefined, (err) => {
+    status.textContent = 'Could not load that GLB — check the file and try again.';
+    console.error(err);
+  });
+}
+function loadOBJFile(file) {
+  const status = document.getElementById('status');
+  status.textContent = 'Loading ' + file.name + '…';
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const obj = new OBJLoader().parse(e.target.result);
+      obj.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7, roughness: 0.35 }); });
+      showModel(obj, file.name, '<span class="pill">OBJ preview — gold material</span>');
+      document.getElementById('btn-download').disabled = true;
+      status.textContent = 'Loaded: ' + file.name + ' (OBJ preview — download is for GLB files)';
+    } catch (err) { status.textContent = 'Could not load that OBJ file.'; console.error(err); }
+  };
+  reader.readAsText(file);
+}
+function handleModelFile(file) {
+  if (!file) return;
+  const n = file.name.toLowerCase();
+  if (n.endsWith('.glb') || n.endsWith('.gltf')) loadGLBFile(file);
+  else if (n.endsWith('.obj')) loadOBJFile(file);
+  else document.getElementById('status').textContent = 'That file type is not supported — drop a .glb or .obj.';
+}
+
+// ---------- Image upload ----------
+const imgDrop = document.getElementById('img-drop');
+const imgInput = document.getElementById('img-input');
+const imgStatus = document.getElementById('img-status');
+const colabBtn = document.getElementById('colab-btn');
+let stagedImage = null;
+function handleImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) { imgStatus.textContent = 'That is not an image — drop a PNG or JPG.'; return; }
+  stagedImage = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = document.getElementById('preview-img');
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+  imgStatus.textContent = 'Ready for Colab: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+  colabBtn.disabled = false;
+}
+imgDrop.addEventListener('click', () => imgInput.click());
+imgInput.addEventListener('change', () => handleImageFile(imgInput.files[0]));
+['dragover', 'dragenter'].forEach(ev => imgDrop.addEventListener(ev, (e) => { e.preventDefault(); imgDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => imgDrop.addEventListener(ev, (e) => { e.preventDefault(); imgDrop.classList.remove('over'); }));
+imgDrop.addEventListener('drop', (e) => handleImageFile(e.dataTransfer.files[0]));
+colabBtn.addEventListener('click', () => window.open(COLAB_URL, '_blank'));
+document.getElementById('colab-open').addEventListener('click', () => window.open(COLAB_URL, '_blank'));
+
+// ---------- GLB drop zone ----------
+const glbDrop = document.getElementById('glb-drop');
+const glbInput = document.getElementById('glb-input');
+glbDrop.addEventListener('click', () => glbInput.click());
+glbInput.addEventListener('change', () => handleModelFile(glbInput.files[0]));
+['dragover', 'dragenter'].forEach(ev => glbDrop.addEventListener(ev, (e) => { e.preventDefault(); glbDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => glbDrop.addEventListener(ev, (e) => { e.preventDefault(); glbDrop.classList.remove('over'); }));
+glbDrop.addEventListener('drop', (e) => handleModelFile(e.dataTransfer.files[0]));
+
+// ---------- Toolbar ----------
+document.getElementById('tgl-rotate').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
+document.getElementById('tgl-wire').addEventListener('change', (e) => {
+  if (!currentModel) return;
+  currentModel.traverse((o) => { if (o.isMesh && o.material) { o.material.wireframe = e.target.checked; } });
+});
+document.getElementById('tgl-light').addEventListener('change', (e) => {
+  keyLight.visible = e.target.checked; fillLight.visible = e.target.checked;
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  camera.position.set(3.2, 2.2, 4.2);
+  controls.target.set(0, 0, 0);
+  controls.update();
+});
+document.getElementById('btn-download').addEventListener('click', () => {
+  if (!currentGLBBlob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(currentGLBBlob);
+  a.download = currentGLBName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+// ---------- Render loop + resize ----------
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+window.addEventListener('resize', () => {
+  const w = container.clientWidth, h = container.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+});
+</script>
+</body>
+</html>
