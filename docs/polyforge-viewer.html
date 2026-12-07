@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyForge — 3D Import &amp; Material Viewer</title>
+<style>
+  :root { --gold: #d4af37; --gold-soft: #e8c96a; --bg: #0a0e1a; --panel: #12172a; --text: #f2ead8; --muted: #9a94a8; --line: #2a3352; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: linear-gradient(180deg, var(--bg) 0%, #1a1408 130%); color: var(--text); font-family: Georgia, 'Times New Roman', serif; min-height: 100vh; }
+  header { text-align: center; padding: 28px 16px 8px; }
+  header h1 { color: var(--gold); font-size: 2rem; letter-spacing: 1px; }
+  header p { color: var(--muted); margin-top: 6px; font-style: italic; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 14px 0; }
+  .card h2 { color: var(--gold-soft); font-size: 1.15rem; margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+  .drop { border: 2px dashed var(--gold); border-radius: 10px; padding: 28px 16px; text-align: center; cursor: pointer; transition: background 0.2s; }
+  .drop:hover, .drop.over { background: rgba(212,175,55,0.08); }
+  .drop b { color: var(--gold-soft); }
+  .drop .sub { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+  .btn { display: inline-block; background: var(--gold); color: #1a1408; border: none; border-radius: 8px; padding: 12px 22px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 6px 6px 6px 0; font-family: inherit; }
+  .btn:hover { background: var(--gold-soft); }
+  .btn.ghost { background: transparent; color: var(--gold-soft); border: 1px solid var(--gold); }
+  .btn.ghost:hover { background: rgba(212,175,55,0.12); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #viewer { width: 100%; height: 460px; border-radius: 10px; background: #05070f; border: 1px solid var(--line); position: relative; overflow: hidden; }
+  #viewer canvas { display: block; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .toolbar label { color: var(--muted); font-size: 0.92rem; margin-right: 4px; }
+  .toolbar input[type="checkbox"] { accent-color: var(--gold); }
+  .pill { display: inline-block; background: rgba(212,175,55,0.14); color: var(--gold-soft); border: 1px solid var(--gold); border-radius: 20px; padding: 3px 12px; font-size: 0.85rem; margin: 2px 4px 2px 0; }
+  #status { color: var(--gold-soft); font-size: 0.95rem; margin-top: 10px; min-height: 1.2em; }
+  .material-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+  .slider-row { background: #0d1122; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .slider-row label { display: block; color: var(--gold-soft); font-size: 0.92rem; margin-bottom: 8px; }
+  .slider-row label span { color: var(--text); float: right; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--gold); }
+  .slider-row input[type="color"] { width: 100%; height: 36px; border: none; border-radius: 6px; background: none; cursor: pointer; }
+  .note { border-left: 3px solid var(--gold); padding: 10px 14px; background: rgba(212,175,55,0.06); border-radius: 0 8px 8px 0; margin-top: 12px; color: var(--text); font-size: 0.95rem; }
+  pre { background: #05070f; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; color: #c9d4a8; font-size: 0.85rem; line-height: 1.5; margin-top: 10px; white-space: pre-wrap; word-break: break-word; }
+  footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 20px 16px 32px; }
+  footer a { color: var(--gold-soft); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>PolyForge — 3D Import &amp; Material Viewer</h1>
+  <p>The 3D viewer tab for PolyForge — see a generated part, tune its material, send it back to the forge</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <h2>1 · Drop in a model</h2>
+    <p>Drop a <b>.glb</b> or <b>.obj</b> file — a part TripoSR made, or the gold phoenix emblem — and it loads into the viewer below.</p>
+    <div class="drop" id="glb-drop" style="margin-top:12px">
+      <b>Drop a .glb or .obj here</b> or click to browse
+      <div class="sub">A placeholder gold emblem is loaded by default — drop in the real one to replace it</div>
+    </div>
+    <input type="file" id="glb-input" accept=".glb,.gltf,.obj" hidden>
+    <div id="viewer" style="margin-top:14px"></div>
+    <div class="toolbar">
+      <label><input type="checkbox" id="tgl-rotate" checked> Auto-Rotate</label>
+      <label><input type="checkbox" id="tgl-wire"> Wireframe</label>
+      <label><input type="checkbox" id="tgl-light" checked> Grove Light</label>
+      <button class="btn ghost" id="btn-reset" style="padding:8px 16px">Reset View</button>
+      <button class="btn ghost" id="btn-download" style="padding:8px 16px" disabled>Download GLB</button>
+    </div>
+    <div id="status">Placeholder emblem loaded — drop in a real .glb to replace it.</div>
+    <div id="model-info" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Material Tuning Panel</h2>
+    <p>Change the material of whatever is in the viewer, live. Try the gold, then make it your own.</p>
+    <div class="material-panel">
+      <div class="slider-row">
+        <label>Base color <span id="val-color">#d4af37</span></label>
+        <input type="color" id="mat-color" value="#d4af37">
+      </div>
+      <div class="slider-row">
+        <label>Metalness <span id="val-metal">0.70</span></label>
+        <input type="range" id="mat-metal" min="0" max="1" step="0.01" value="0.70">
+      </div>
+      <div class="slider-row">
+        <label>Roughness <span id="val-rough">0.35</span></label>
+        <input type="range" id="mat-rough" min="0" max="1" step="0.01" value="0.35">
+      </div>
+    </div>
+    <div class="note">Generated meshes are concepts for viewing — not reliable parametric engine parts.</div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Generate a new part</h2>
+    <p>Start from an image and let the free TripoSR run on Colab make the 3D model, then drop the finished .glb back in here.</p>
+    <button class="btn" id="gen-btn">Generate 3D in Colab</button>
+    <button class="btn ghost" id="asset-lab-btn">Open the 3D Asset Lab</button>
+    <pre>window.PolyForgeEngines.generate3DAsset(imageOrPrompt)
+// Bridge to the TripoSR Colab endpoint.
+// Today it opens the notebook; the live endpoint wires in here later.</pre>
+    <p style="margin-top:10px">Notebook: <a href="https://colab.research.google.com/drive/1Ns9e-0u_ge2mYGWYTdy-VokzuTFSL62R" target="_blank" rel="noopener" style="color:var(--gold-soft)">TripoSR — gold emblem (saved in Ray's Drive)</a></p>
+    <div class="note">Free, always — TripoSR on a free Colab T4. No keys, no Meshy Pro.</div>
+  </div>
+
+</div>
+<footer>
+  PolyForge 3D Viewer · Phoenix Grove Collective · Built with TripoSR, Three.js, and the crew — Gemini, Marlow, and the sisters.
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+
+const COLAB_URL = 'https://colab.research.google.com/drive/1Ns9e-0u_ge2mYGWYTdy-VokzuTFSL62R';
+const ASSET_LAB_URL = 'https://phoenixlightcomeshome.github.io/phoenix-grove/3d-asset-lab.html';
+
+// ---------- Bridge: PolyForge calls this to generate a 3D asset ----------
+window.PolyForgeEngines = window.PolyForgeEngines || {};
+window.PolyForgeEngines.generate3DAsset = function (imageOrPrompt) {
+  // Placeholder bridge: opens the TripoSR Colab notebook.
+  // The live Colab endpoint wires in here later.
+  console.log('PolyForgeEngines.generate3DAsset called with:', imageOrPrompt);
+  window.open(COLAB_URL, '_blank');
+  return COLAB_URL;
+};
+
+// ---------- Three.js viewer ----------
+const container = document.getElementById('viewer');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070f);
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+camera.position.set(3.2, 2.2, 4.2);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.2;
+
+const keyLight = new THREE.DirectionalLight(0xffe9a8, 2.2);
+keyLight.position.set(4, 6, 3);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xd4af37, 0.9);
+fillLight.position.set(-4, 2, -3);
+scene.add(fillLight);
+scene.add(new THREE.AmbientLight(0x8899bb, 0.7));
+const grid = new THREE.GridHelper(6, 12, 0xd4af37, 0x2a3352);
+grid.position.y = -1.2;
+scene.add(grid);
+
+let currentModel = null;
+let currentGLBBlob = null;
+let currentGLBName = 'model.glb';
+
+function goldMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(document.getElementById('mat-color').value),
+    metalness: parseFloat(document.getElementById('mat-metal').value),
+    roughness: parseFloat(document.getElementById('mat-rough').value),
+  });
+}
+function applyMaterialToModel() {
+  if (!currentModel) return;
+  currentModel.traverse((o) => {
+    if (o.isMesh) {
+      if (!o.material || !o.material.isMeshStandardMaterial) {
+        o.material = goldMaterial();
+      } else {
+        o.material.color.set(document.getElementById('mat-color').value);
+        o.material.metalness = parseFloat(document.getElementById('mat-metal').value);
+        o.material.roughness = parseFloat(document.getElementById('mat-rough').value);
+        o.material.needsUpdate = true;
+      }
+      o.material.wireframe = document.getElementById('tgl-wire').checked;
+    }
+  });
+}
+function clearModel() {
+  if (currentModel) { scene.remove(currentModel); currentModel = null; }
+  currentGLBBlob = null;
+  document.getElementById('btn-download').disabled = true;
+  document.getElementById('model-info').innerHTML = '';
+}
+function frameModel(obj) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  obj.scale.setScalar(2.4 / maxDim);
+  const box2 = new THREE.Box3().setFromObject(obj);
+  const c2 = box2.getCenter(new THREE.Vector3());
+  obj.position.sub(c2);
+  obj.position.y += 0.1;
+  camera.position.set(3.2, 2.2, 4.2);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+function showModel(obj, name, infoHtml) {
+  clearModel();
+  currentModel = obj;
+  scene.add(obj);
+  frameModel(obj);
+  document.getElementById('model-info').innerHTML = infoHtml || '';
+  document.getElementById('status').textContent = 'Loaded: ' + name;
+}
+function loadGLBFile(file) {
+  const status = document.getElementById('status');
+  status.textContent = 'Loading ' + file.name + '…';
+  const url = URL.createObjectURL(file);
+  currentGLBBlob = file;
+  currentGLBName = file.name.endsWith('.glb') ? file.name : file.name.replace(/\.[^.]+$/, '') + '.glb';
+  document.getElementById('btn-download').disabled = false;
+  new GLTFLoader().load(url, (gltf) => {
+    let verts = 0, faces = 0;
+    gltf.scene.traverse((o) => {
+      if (o.isMesh && o.geometry) {
+        const pos = o.geometry.attributes.position;
+        if (pos) verts += pos.count;
+        if (o.geometry.index) faces += o.geometry.index.count / 3;
+      }
+    });
+    showModel(gltf.scene, file.name,
+      '<span class="pill">' + Math.round(verts).toLocaleString() + ' verts</span>' +
+      '<span class="pill">' + Math.round(faces).toLocaleString() + ' faces</span>' +
+      '<span class="pill">' + (file.size / 1048576).toFixed(2) + ' MB</span>');
+  }, undefined, (err) => {
+    status.textContent = 'Could not load that GLB — check the file and try again.';
+    console.error(err);
+  });
+}
+function loadOBJFile(file) {
+  const status = document.getElementById('status');
+  status.textContent = 'Loading ' + file.name + '…';
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const obj = new OBJLoader().parse(e.target.result);
+      obj.traverse((o) => { if (o.isMesh) o.material = goldMaterial(); });
+      showModel(obj, file.name, '<span class="pill">OBJ preview — gold material</span>');
+      document.getElementById('btn-download').disabled = true;
+      status.textContent = 'Loaded: ' + file.name + ' (OBJ preview — download is for GLB files)';
+    } catch (err) { status.textContent = 'Could not load that OBJ file.'; console.error(err); }
+  };
+  reader.readAsText(file);
+}
+function handleModelFile(file) {
+  if (!file) return;
+  const n = file.name.toLowerCase();
+  if (n.endsWith('.glb') || n.endsWith('.gltf')) loadGLBFile(file);
+  else if (n.endsWith('.obj')) loadOBJFile(file);
+  else document.getElementById('status').textContent = 'That file type is not supported — drop a .glb or .obj.';
+}
+
+// ---------- Placeholder gold emblem (procedural, until the real GLB lands) ----------
+function buildPlaceholderEmblem() {
+  const g = new THREE.Group();
+  const mat = goldMaterial();
+  // Ring
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.07, 16, 80), mat);
+  g.add(ring);
+  // Body — a rising flame-like form
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.1, 24), mat);
+  body.position.y = 0.15;
+  g.add(body);
+  // Head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 18), mat);
+  head.position.set(0, 0.85, 0.05);
+  g.add(head);
+  // Beak
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.28, 12), mat);
+  beak.rotation.x = Math.PI / 2;
+  beak.position.set(0, 0.85, 0.3);
+  g.add(beak);
+  // Wings — swept up on both sides
+  const wingGeo = new THREE.ConeGeometry(0.28, 1.3, 4);
+  wingGeo.scale(1, 1, 0.28);
+  const wingL = new THREE.Mesh(wingGeo, mat);
+  wingL.position.set(-0.75, 0.25, 0);
+  wingL.rotation.z = 0.7;
+  g.add(wingL);
+  const wingR = new THREE.Mesh(wingGeo, mat);
+  wingR.position.set(0.75, 0.25, 0);
+  wingR.rotation.z = -0.7;
+  g.add(wingR);
+  // Tail feathers
+  for (let i = -1; i <= 1; i++) {
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.9, 8), mat);
+    tail.position.set(i * 0.22, -0.55, 0);
+    tail.rotation.x = Math.PI;
+    tail.rotation.z = -i * 0.25;
+    g.add(tail);
+  }
+  return g;
+}
+showModel(buildPlaceholderEmblem(), 'Placeholder gold emblem (procedural)',
+  '<span class="pill">Placeholder — drop in the real gold phoenix GLB</span>');
+document.getElementById('status').textContent = 'Placeholder emblem loaded — drop in a real .glb to replace it.';
+
+// ---------- GLB drop zone ----------
+const glbDrop = document.getElementById('glb-drop');
+const glbInput = document.getElementById('glb-input');
+glbDrop.addEventListener('click', () => glbInput.click());
+glbInput.addEventListener('change', () => handleModelFile(glbInput.files[0]));
+['dragover', 'dragenter'].forEach(ev => glbDrop.addEventListener(ev, (e) => { e.preventDefault(); glbDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => glbDrop.addEventListener(ev, (e) => { e.preventDefault(); glbDrop.classList.remove('over'); }));
+glbDrop.addEventListener('drop', (e) => handleModelFile(e.dataTransfer.files[0]));
+
+// ---------- Material Tuning Panel ----------
+document.getElementById('mat-color').addEventListener('input', (e) => {
+  document.getElementById('val-color').textContent = e.target.value;
+  applyMaterialToModel();
+});
+document.getElementById('mat-metal').addEventListener('input', (e) => {
+  document.getElementById('val-metal').textContent = parseFloat(e.target.value).toFixed(2);
+  applyMaterialToModel();
+});
+document.getElementById('mat-rough').addEventListener('input', (e) => {
+  document.getElementById('val-rough').textContent = parseFloat(e.target.value).toFixed(2);
+  applyMaterialToModel();
+});
+
+// ---------- Toolbar ----------
+document.getElementById('tgl-rotate').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
+document.getElementById('tgl-wire').addEventListener('change', (e) => {
+  if (!currentModel) return;
+  currentModel.traverse((o) => { if (o.isMesh && o.material) o.material.wireframe = e.target.checked; });
+});
+document.getElementById('tgl-light').addEventListener('change', (e) => {
+  keyLight.visible = e.target.checked; fillLight.visible = e.target.checked;
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  camera.position.set(3.2, 2.2, 4.2);
+  controls.target.set(0, 0, 0);
+  controls.update();
+});
+document.getElementById('btn-download').addEventListener('click', () => {
+  if (!currentGLBBlob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(currentGLBBlob);
+  a.download = currentGLBName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+// ---------- Generate + Asset Lab buttons ----------
+document.getElementById('gen-btn').addEventListener('click', () => window.PolyForgeEngines.generate3DAsset());
+document.getElementById('asset-lab-btn').addEventListener('click', () => window.open(ASSET_LAB_URL, '_blank'));
+
+// ---------- Render loop + resize ----------
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+window.addEventListener('resize', () => {
+  const w = container.clientWidth, h = container.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+});
+</script>
+</body>
+</html>
