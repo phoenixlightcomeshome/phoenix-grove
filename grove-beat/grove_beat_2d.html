@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grove Beat 2D — Bars 49–56 Test</title>
+<style>
+  body { margin: 0; background: #090d1a; color: #f8fafc; font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; }
+  .wrap { text-align: center; }
+  .bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  button, label { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 7px 12px; border-radius: 6px; cursor: pointer; }
+  canvas { border: 1px solid #334155; border-radius: 10px; background: linear-gradient(180deg, #161332 0%, #090d1a 100%); display: block; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <button id="playGuide">Play Built-in 105 BPM Guide (Bars 49–56)</button>
+    <label>Load Local Song (stays in browser)<input id="audioFile" type="file" accept="audio/*"></label>
+    <label style="display:flex;align-items:center;gap:6px;"><input id="fullSongChk" type="checkbox" checked> Full 256s song (seek 109.714s)</label>
+  </div>
+  <canvas id="c" width="520" height="580"></canvas>
+  <p style="font-size:13px;color:#94a3b8;">Keys: <b>D · F · J · K</b> &nbsp;|&nbsp; Perfect ±45 ms (100) · Good ±100 ms (60) · Local only</p>
+</div>
+<script>
+const SLICE_START = 109.7143, SLICE_DUR = 18.2857, BEAT_SEC = 60 / 105;
+const COLORS = ['#f59e0b', '#14b8a6', '#8b5cf6', '#facc15']; // Ash, Bram, Juno, Wren/Vela/Phoenix
+const KEYS = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 }, LABELS = ['D', 'F', 'J', 'K'];
+const NOTES = Array.from({ length: 32 }, (_, i) => ({
+  id: i + 1, bar: 49 + Math.floor(i / 4), t: SLICE_START + i * BEAT_SEC,
+  lane: [0,1,2,3, 0,2,1,3, 0,1,3,2, 0,2,1,3, 0,3,2,1, 0,1,3,2, 0,2,3,1, 0,1,2,3][i]
+}));
+
+const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+let audioCtx, startAt = 0, playing = false, srcNode = null, loadedBuf = null;
+let score = 0, streak = 0, mult = 1, hitSet = new Set(), flash = [0,0,0,0], feedback = 'READY (Press Play)';
+
+function resetState() { score = 0; streak = 0; mult = 1; hitSet.clear(); feedback = 'BARS 49–56'; }
+
+function startSynthGuide() {
+  audioCtx = audioCtx || new AudioContext();
+  if (srcNode) try { srcNode.stop(); } catch {}
+  resetState();
+  startAt = audioCtx.currentTime + 0.1;
+  playing = true;
+  const chords = [[220, 277.18, 329.63], [164.81, 207.65, 246.94], [185.0, 220, 277.18], [146.83, 185.0, 220]];
+  for (let i = 0; i < 32; i++) {
+    const t = startAt + i * BEAT_SEC, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.frequency.value = i % 4 === 0 ? 110 : 440;
+    g.gain.setValueAtTime(i % 4 === 0 ? 0.16 : 0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    osc.connect(g).connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.1);
+    if (i % 4 === 0) chords[Math.floor(i / 4) % 4].forEach(hz => {
+      const p = audioCtx.createOscillator(), pg = audioCtx.createGain();
+      p.type = 'triangle'; p.frequency.value = hz;
+      pg.gain.setValueAtTime(0.03, t); pg.gain.exponentialRampToValueAtTime(0.001, t + BEAT_SEC * 3.8);
+      p.connect(pg).connect(audioCtx.destination); p.start(t); p.stop(t + BEAT_SEC * 3.9);
+    });
+  }
+}
+
+document.getElementById('playGuide').onclick = () => {
+  if (!loadedBuf) return startSynthGuide();
+  audioCtx = audioCtx || new AudioContext();
+  if (srcNode) try { srcNode.stop(); } catch {}
+  resetState();
+  srcNode = audioCtx.createBufferSource(); srcNode.buffer = loadedBuf; srcNode.connect(audioCtx.destination);
+  const seek = document.getElementById('fullSongChk').checked ? SLICE_START : 0;
+  startAt = audioCtx.currentTime + 0.08; srcNode.start(startAt, seek, SLICE_DUR); playing = true;
+};
+
+document.getElementById('audioFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  audioCtx = audioCtx || new AudioContext();
+  loadedBuf = await audioCtx.decodeAudioData(await f.arrayBuffer());
+  document.getElementById('playGuide').textContent = 'Play Loaded Audio (Bars 49–56)';
+};
+
+window.onkeydown = e => {
+  if (e.repeat || !(e.code in KEYS) || !playing) return;
+  const lane = KEYS[e.code]; flash[lane] = 1;
+  const songT = SLICE_START + (audioCtx.currentTime - startAt);
+  let best = null;
+  for (const n of NOTES) if (n.lane === lane && !hitSet.has(n.id)) {
+    const dt = Math.abs(n.t - songT) * 1000;
+    if (dt <= 120 && (!best || dt < best.dt)) best = { n, dt };
+  }
+  if (!best) return;
+  hitSet.add(best.n.id);
+  if (best.dt <= 45) { streak++; mult = Math.min(4, 1 + Math.floor(streak / 8)); score += 100 * mult; feedback = 'PERFECT!'; }
+  else if (best.dt <= 100) { streak++; mult = Math.min(4, 1 + Math.floor(streak / 8)); score += 60 * mult; feedback = 'GOOD'; }
+  else { streak = 0; mult = 1; feedback = 'MISS'; }
+};
+
+function draw() {
+  ctx.clearRect(0, 0, 520, 580);
+  const hitY = 490, speed = 260;
+  const elapsed = playing ? audioCtx.currentTime - startAt : 0;
+  const songT = SLICE_START + elapsed;
+
+  if (playing) {
+    for (const n of NOTES) if (!hitSet.has(n.id) && (songT - n.t) * 1000 > 120) {
+      hitSet.add(n.id); streak = 0; mult = 1; feedback = 'MISS';
+    }
+    if (elapsed > SLICE_DUR + 0.5) { playing = false; feedback = `DONE! Score ${score}`; }
+  }
+
+  for (let l = 0; l < 4; l++) {
+    const x = 60 + l * 100;
+    ctx.strokeStyle = '#1e293b'; ctx.strokeRect(x, 40, 100, 480);
+    flash[l] = Math.max(0, flash[l] - 0.12);
+    ctx.fillStyle = flash[l] > 0 ? COLORS[l] + '55' : '#0f172a';
+    ctx.fillRect(x + 8, hitY - 14, 84, 28);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(LABELS[l], x + 50, hitY + 6);
+  }
+  for (const n of NOTES) {
+    if (hitSet.has(n.id)) continue;
+    const y = hitY - (n.t - songT) * speed;
+    if (y > 30 && y < 530) {
+      ctx.beginPath(); ctx.arc(110 + n.lane * 100, y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS[n.lane]; ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText(`Score: ${score}   ${mult}x   Streak: ${streak}`, 24, 28);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#fbbf24'; ctx.fillText(feedback, 496, 28);
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
