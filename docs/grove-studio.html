@@ -3,8 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Song Grove — Phoenix Grove Collective Studio</title>
+  <title>Grove Studio — Phoenix Grove Collective</title>
+  <!--
+    Grove Studio, CONSOLIDATED — sandbox build, Dec 9, 2026.
+    One place for the four music/video apps: Grove Studio (base) + Grove Beat
+    (game) + Grove Forge (crew workbench) + Faceless Studio (local pipeline card).
+    Single file, zero external libraries, local only. Nothing publishes.
+    Originals untouched: phoenix-grove/docs/grove-studio.html,
+    phoenix-grove/docs/grove-beat/, grove-forge-20261208/grove-forge.html,
+    faceless-youtube-growth-studio/. See consolidation-note-20261209.md.
+  -->
   <style>
+
     :root {
       --bg-night: #0b0912;
       --bg-dusk: #151021;
@@ -442,9 +452,98 @@
     .member-chip strong { color: var(--fire-gold); font-weight: 500; }
 
     .hidden { display: none !important; }
+  
+  /* ---- Grove Forge styles, scoped to #forgeArea (from grove-forge.html) ---- */
+#forgeArea {
+    --bg:#0b0f1e; --panel:#141a2e; --panel2:#1a2140; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --gold:#fbbf24; --gold2:#f59e0b;
+    --teal:#14b8a6; --violet:#8b5cf6; --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+  }
+#forgeArea #truthInspector { margin-top:10px; padding:10px 12px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:8px; }
+#forgeArea #truthInspector h2 { margin:0 0 6px; font-size:13px; letter-spacing:1px; color:var(--gold); }
+#forgeArea .locks { display:flex; flex-wrap:wrap; gap:8px; }
+#forgeArea .lock { padding:3px 10px; border-radius:20px; font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:12px; background:#0f172a; border:1px solid var(--green); color:var(--green); }
+#forgeArea .rules { margin:8px 0 0; color:var(--muted); font-size:12px; }
+#forgeArea .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:12px; margin-bottom:12px; }
+#forgeArea .panel h2 { margin:0 0 8px; font-size:14px; letter-spacing:1px; color:var(--gold); }
+#forgeArea .panel h3 { margin:10px 0 4px; font-size:12px; letter-spacing:1px; color:var(--teal); }
+#forgeArea .muted { color:var(--muted); font-size:12px; }
+#forgeArea button { background:var(--gold2); color:#111827; border:0; border-radius:6px;
+    padding:7px 12px; font-weight:700; cursor:pointer; margin:2px 4px 2px 0; }
+#forgeArea button.secondary { background:#1e293b; color:var(--text); border:1px solid var(--line); }
+#forgeArea button:disabled { opacity:.45; cursor:default; }
+#forgeArea input[type=text], #forgeArea textarea, #forgeArea select { width:100%; background:#0f172a; color:var(--text);
+    border:1px solid var(--line); border-radius:6px; padding:7px 8px; font-size:13px; }
+#forgeArea textarea { font-family:ui-monospace,Menlo,Consolas,monospace; min-height:170px; resize:vertical; }
+#forgeArea label { display:block; margin:8px 0 3px; font-size:12px; color:var(--muted); }
+#forgeArea .card { background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+    padding:9px 10px; margin-bottom:9px; cursor:pointer; }
+#forgeArea .card.sel { border-color:var(--gold); }
+#forgeArea .card .ctitle { font-weight:700; color:var(--gold); font-size:13px; }
+#forgeArea .card .cbody { font-size:12px; color:var(--text); margin-top:3px; }
+#forgeArea .card .cmeta { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px;
+    color:var(--muted); margin-top:4px; word-break:break-all; }
+#forgeArea .vlight { display:inline-block; width:10px; height:10px; border-radius:50%;
+    background:var(--amber); margin-right:5px; vertical-align:middle; }
+#forgeArea .vlight.ok { background:var(--green); }
+#forgeArea .vlight.bad { background:var(--red); }
+#forgeArea .vtext { font-size:11px; color:var(--muted); }
+#forgeArea .tool { display:inline-block; padding:5px 10px; margin:3px 4px 3px 0; border-radius:16px;
+    border:1px solid var(--line); background:#0f172a; cursor:pointer; font-size:12px; }
+#forgeArea .tool.sel { border-color:var(--teal); color:var(--teal); }
+#forgeArea details { margin-top:10px; font-size:12px; color:var(--muted); }
+#forgeArea details summary { cursor:pointer; color:var(--text); font-weight:700; }
+#forgeArea details code { color:var(--teal); }
+#forgeArea #consoleOut { background:#0f172a; border:1px solid var(--line); border-radius:6px;
+    min-height:90px; max-height:220px; overflow:auto; padding:8px 10px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; white-space:pre-wrap; }
+#forgeArea #consoleOut .err { color:var(--red); }
+#forgeArea #consoleOut .ok { color:var(--green); }
+#forgeArea .sliderRow { display:grid; grid-template-columns:150px 1fr 70px; align-items:center; gap:8px; margin:6px 0; }
+#forgeArea .sliderRow output { text-align:right; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; }
+#forgeArea input[type=range] { width:100%; accent-color:var(--gold2); }
+#forgeArea .tabs { display:flex; gap:6px; margin-bottom:8px; }
+#forgeArea .tab { padding:6px 12px; border-radius:6px 6px 0 0; border:1px solid var(--line);
+    border-bottom:0; background:#0f172a; cursor:pointer; font-size:12px; }
+#forgeArea .tab.sel { background:var(--panel2); color:var(--gold); font-weight:700; }
+#forgeArea canvas { display:block; width:100%; border:1px solid var(--line); border-radius:8px;
+    background:linear-gradient(180deg,#161332 0%,#090d1a 100%); }
+#forgeArea .envelope { background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; margin-bottom:8px; font-size:12px; }
+#forgeArea .badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700; }
+#forgeArea .badge.ready { background:#14532d; color:#86efac; }
+#forgeArea .badge.waiting { background:#451a03; color:#fcd34d; }
+#forgeArea .choice { display:block; width:100%; text-align:left; margin:4px 0; }
+#forgeArea .decisionLog { font-size:12px; color:var(--muted); margin-top:6px; }
+#forgeArea .decisionLog div { padding:3px 0; border-top:1px dashed var(--line); }
+#forgeArea .appr { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+#forgeArea .appr button { flex:1 1 auto; }
+#forgeArea .appr button.on { background:var(--green); color:#052e16; }
+#forgeArea #statusLine { font-size:12px; color:var(--muted); }
+  /* Forge three-column grid (was <main> in grove-forge.html). */
+  #forgeArea .forge-grid { display: grid; grid-template-columns: 290px minmax(0, 1fr) 330px; gap: 12px; }
+  @media (max-width: 1100px) { #forgeArea .forge-grid { grid-template-columns: 1fr; } }
+
+  /* ---- Grove Beat game styles, scoped to #beatArea (from grove_beat_2d.html) ---- */
+
+  /* Grove Beat game, scoped to the Beat tab (from grove_beat_2d.html). */
+  #beatArea .beat-wrap { text-align: center; }
+  #beatArea .beat-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  #beatArea .beat-bar button, #beatArea .beat-bar label { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 7px 12px; border-radius: 6px; cursor: pointer; }
+  #beatArea canvas#beatGameCanvas { border: 1px solid #334155; border-radius: 10px; background: linear-gradient(180deg, #161332 0%, #090d1a 100%); display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  #beatArea input[type=file] { display: none; }
+
+  /* Command boxes for the Faceless pipeline card. */
+  .cmd-box { background: rgba(10, 8, 16, 0.85); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem; color: #cfc6db; overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 6px 0; }
+  .cmd-row { display: flex; gap: 8px; align-items: flex-start; }
+  .cmd-row .cmd-box { flex: 1; }
+
   </style>
 </head>
-<body>
+
   <div class="shell">
     <!-- HEADER -->
     <header class="topbar">
@@ -460,8 +559,8 @@
           </svg>
         </div>
         <div>
-          <h1>Song Grove</h1>
-          <p>Phoenix Grove Collective · Home, not circus</p>
+          <h1>Grove Studio</h1>
+          <p>Phoenix Grove Collective · Song, Video, Beat &amp; Forge — one place</p>
         </div>
       </div>
 
@@ -475,6 +574,8 @@
     <nav class="nav-tabs" role="tablist">
       <button class="tab-btn active" data-tab="songArea" role="tab" aria-selected="true">1. Song-Making Area</button>
       <button class="tab-btn" data-tab="videoArea" role="tab" aria-selected="false">2. Music-Video Area</button>
+      <button class="tab-btn" data-tab="beatArea" role="tab" aria-selected="false">3. Grove Beat</button>
+      <button class="tab-btn" data-tab="forgeArea" role="tab" aria-selected="false">4. Grove Forge</button>
       <button class="tab-btn" data-tab="libraryArea" role="tab" aria-selected="false">Grove Library (<span id="libCount">5</span>)</button>
       <button class="tab-btn" data-tab="engineArea" role="tab" aria-selected="false">Engine Plug-Ins</button>
     </nav>
@@ -543,6 +644,25 @@ And the night lets go</textarea>
           <div class="btn-row">
             <button id="btnGenerateSong" class="btn btn-primary">Generate Song (ACE-Step)</button>
             <button id="btnLoadSongDemo" class="btn btn-quiet" title="Load First Light lyrics">Reset to First Light</button>
+          </div>
+
+          <div class="spec-box" style="margin-top:12px;">
+            <strong>DeBeat — our own music engine (local, free, fast).</strong>
+            Render a song with <code>grove_studio_debeat.py</code> (about 10 seconds a
+            song), then load the render here. The WAV carries the song; the
+            timings file carries the bar-aligned lyric timings and the bar/beat
+            map, so the words land on the music's bars. Nothing leaves your
+            browser.
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <label class="btn btn-quiet" style="cursor:pointer;">DeBeat WAV
+                <input id="debeatWavFile" type="file" accept="audio/wav,audio/*" style="display:none;" />
+              </label>
+              <label class="btn btn-quiet" style="cursor:pointer;">DeBeat Timings (.json)
+                <input id="debeatTimingsFile" type="file" accept="application/json,.json" style="display:none;" />
+              </label>
+              <button id="btnLoadDeBeat" class="btn btn-primary">Load DeBeat Render</button>
+            </div>
+            <div id="debeatStatus" class="status-line"></div>
           </div>
 
           <div id="songStatus" class="status-line"></div>
@@ -668,7 +788,25 @@ And the night lets go</textarea>
           </div>
         </div>
       </div>
-    </section>
+    
+      <div class="card" style="margin-top:22px;">
+        <h2>Faceless Studio — Local Video Pipeline</h2>
+        <p class="subtitle">The Faceless pipeline is shell + Python on the local drive — it cannot run inside this page, and this card does not pretend it can. It keeps the pipeline organized in one place: what it is, where it lives, and the exact commands to run it in a terminal (or ask Phoenix to run them). Nothing here runs, publishes, or posts.</p>
+        <div class="spec-box">
+          <strong>build_video03_v6.sh</strong> — the pipeline (v6), the center of Faceless Studio. Lives at <code>~/workspace/faceless-youtube-growth-studio/</code>.<br />
+          <strong>faceless_fast.py</strong> — the fast path: audio cache, stream-copy mux, fast verify, deferred phone encode, optional DeBeat bed. First run ~69 s, cached re-run ~1 s, + phone ~292 s. Lives at <code>~/workspace/sandbox/playground-tests/speed-20261209/faceless/</code>.<br />
+          <strong>first-light-v28-remake</strong> — the First Light v28 live-remake tools (Gemini's code, being fixed in the sandbox). Lives at <code>~/workspace/sandbox/playground-tests/first-light-v28-remake/</code>.<br />
+          <strong>First Light v28 shot list</strong> — 29 shots, 240 s, 2 from existing footage / 27 to generate, awaiting Ray's 5 answers. Lives at <code>~/workspace/sandbox/playground-tests/music-tools/workbench/first-light-20261205/first-light-v28-shot-list-20261209.md</code>.
+        </div>
+        <label>Run the fast build (main video first)</label>
+        <div class="cmd-row"><div class="cmd-box">python3 ~/workspace/sandbox/playground-tests/speed-20261209/faceless/faceless_fast.py</div><button class="btn btn-quiet copy-cmd" data-cmd="python3 ~/workspace/sandbox/playground-tests/speed-20261209/faceless/faceless_fast.py">Copy</button></div>
+        <label>Full Faceless build (the v6 pipeline)</label>
+        <div class="cmd-row"><div class="cmd-box">cd ~/workspace/faceless-youtube-growth-studio &amp;&amp; bash build_video03_v6.sh</div><button class="btn btn-quiet copy-cmd" data-cmd="cd ~/workspace/faceless-youtube-growth-studio &amp;&amp; bash build_video03_v6.sh">Copy</button></div>
+        <label>v28 remake smoke test (sandbox)</label>
+        <div class="cmd-row"><div class="cmd-box">cd ~/workspace/sandbox/playground-tests/first-light-v28-remake &amp;&amp; python3 first_light_v28_live_remake.py --smoke-test</div><button class="btn btn-quiet copy-cmd" data-cmd="cd ~/workspace/sandbox/playground-tests/first-light-v28-remake &amp;&amp; python3 first_light_v28_live_remake.py --smoke-test">Copy</button></div>
+        <p class="subtitle" style="margin-top:10px;">Add <code>--phone</code> after the main video for the phone version, <code>--full-verify</code> for deliveries, <code>--debeat-bed</code> for a new video that wants a DeBeat music bed. Run these in a terminal on the local drive, or ask Phoenix to run them.</p>
+      </div>
+</section>
 
     <!-- ===================================================================== -->
     <!-- GROVE LIBRARY -->
@@ -722,9 +860,318 @@ And the night lets go</textarea>
         </div>
       </div>
     </section>
+  
+    <!-- ===================================================================== -->
+    <!-- GROVE BEAT (folded in from grove-beat/grove_beat_2d.html) -->
+    <!-- ===================================================================== -->
+    <section id="beatArea" class="area">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Grove Beat — Play the Lift</h2>
+          <p class="subtitle">&ldquo;Sunshine After the Storm&rdquo; — 105 BPM, A major, the Lift, bars 49–56 (109.714–128.000 s). 32 notes, 4 lanes, keys D · F · J · K. Perfect ±45 ms (100) · Good ±100 ms (60). Local only — the song never leaves your browser.</p>
+<div class="beat-wrap">
+  <div class="beat-bar">
+    <button id="playGuide">Play Built-in 105 BPM Guide (Bars 49–56)</button>
+    <label>Load Local Song (stays in browser)<input id="audioFile" type="file" accept="audio/*"></label>
+    <label style="display:flex;align-items:center;gap:6px;"><input id="fullSongChk" type="checkbox" checked> Full 256s song (seek 109.714s)</label>
   </div>
+  <canvas id="beatGameCanvas" width="520" height="580"></canvas>
+  <p style="font-size:13px;color:#94a3b8;">Keys: <b>D · F · J · K</b> &nbsp;|&nbsp; Perfect ±45 ms (100) · Good ±100 ms (60) · Local only</p>
+</div>
+        </div>
+        <div class="card">
+          <h2>About This Slice</h2>
+          <p class="subtitle">The chart is the real lane map: one note per beat, 4 per bar, bars 49–56. Each lane belongs to a band member — Ash (gold), Bram (teal), Juno (violet), Wren / Vela / Phoenix (yellow).</p>
+          <div class="spec-box">
+            <strong>Authoritative beatmap:</strong> <code>sunshine-bars-49-56.beatmap.v1.json</code> (32 notes, band tags) — the game embeds the same 32 notes, so what you play is the chart.<br />
+            <strong>Scoring:</strong> the BeatClockScorer rule — PERFECT ±45 ms, GOOD ±100 ms, MISS past 120 ms; streaks build a multiplier up to 4x.<br />
+            <strong>Next slice:</strong> bars 57–64 are demonstrated (DeBeat render + beatmap, 18.3 s) but not yet charted into the game — Ray's pick.
+          </div>
+          <p class="subtitle">Press Play for the built-in 105 BPM guide, or load the song from your own files and play along to the real audio. The small Beat chart in the Forge tab is only a chart preview — this is the full playable game.</p>
+        </div>
+      </div>
+    </section>
 
+    <!-- ===================================================================== -->
+    <!-- GROVE FORGE (folded in from grove-forge-20261208/grove-forge.html v0.1) -->
+    <!-- ===================================================================== -->
+    <section id="forgeArea" class="area">
+      <div class="card">
+        <h2>Grove Forge — the Crew Workbench</h2>
+        <p class="subtitle">The masterpiece, folded in (Grove Forge v0.1, Dec 8, 2026). The crew's shared local workbench: write it, run it, hear it, hand it off — all on the local drive. Nothing leaves this file unless Ray says so. Ray picks in the end.</p>
+        <p class="subtitle">What lives here: Truth Card Inspector, Card Rack, Tool Panel, Crew Console, Model Deck, Code Editor, Audio Test Bench, Interactive Viewport, Handoff Rail, Ray's Decision Desk, Save Game &amp; Export. The Beat chart in the Viewport is the small chart preview — the full playable game is in the Grove Beat tab. Gemini's v0.2 second pass (Live Audio/Visual Scrub Sync, full Beat audio wire-up, Visual Card Dock) is still a plan in grove-forge-note.md — not built here.</p>
+      </div>
+<div id="truthInspector">
+    <h2>TRUTH CARD INSPECTOR — active locks</h2>
+    <div class="locks">
+      <span class="lock">PUBLISH=RAY_ONLY</span>
+      <span class="lock">DATA_NETWORK=DOWN</span>
+      <span class="lock">FREE_TIER=TRUE</span>
+    </div>
+    <p class="rules">Hard rules, pinned so no prompt ever forgets them: free tools only &middot;
+       no bells &middot; no ticks &middot; no one runs each other &middot; memory stays home &middot;
+       Ray picks in the end.</p>
+  </div>
+      <div class="forge-grid">
+
+  <!-- ============ LEFT: Card Rack + Tool Panel (Gemini) ============ -->
+  <section id="leftCol">
+    <div class="panel" id="cardRack">
+      <h2>Card Rack</h2>
+      <p class="muted">Four real cards, loaded from the crew's own work. Click a card to select it.
+         The green light means its SHA-256 hash matches the card data as loaded, computed
+         locally in this page (WebCrypto) — a tamper check, not an outside proof.</p>
+      <div class="card" id="cardTruth" tabindex="0">
+        <div class="ctitle"><span class="vlight" id="vlTruth"></span>TruthCard — SBC 350 baseline</div>
+        <div class="cbody">Bore 4.000&quot; &middot; Stroke 3.480&quot; &middot; Rod 5.700&quot;<br>
+          Sourced: GM Factory Spec / Ray baseline. Verified by Ray.</div>
+        <div class="cmeta">sha256: <span id="hashTruth">computing&hellip;</span><br>
+          <span class="vtext" id="vtTruth">verifying&hellip;</span></div>
+      </div>
+      <div class="card" id="cardBeat" tabindex="0">
+        <div class="ctitle"><span class="vlight" id="vlBeat"></span>BeatMap — Sunshine, Bars 49&ndash;56</div>
+        <div class="cbody">32 notes &middot; 105 BPM &middot; 4 lanes (D / F / J / K)<br>
+          Grove Beat slice, bars 49&ndash;56. Chart is the real lane map from the Grove Beat file.</div>
+        <div class="cmeta">sha256: <span id="hashBeat">computing&hellip;</span><br>
+          <span class="vtext" id="vtBeat">verifying&hellip;</span></div>
+      </div>
+      <div class="card" id="cardSave" tabindex="0">
+        <div class="ctitle"><span class="vlight" id="vlSave"></span>SaveGame — current checkpoint</div>
+        <div class="cbody">Snapshot of this desk: code, bench settings, handoffs, decisions, approval state.<br>
+          Press <b>Save Game</b> (right rail) to re-seal it and download the JSON.</div>
+        <div class="cmeta">sha256: <span id="hashSave">computing&hellip;</span><br>
+          <span class="vtext" id="vtSave">verifying&hellip;</span></div>
+      </div>
+      <div class="card" id="cardWater" tabindex="0">
+        <div class="ctitle"><span class="vlight" id="vlWater"></span>WaterSong — Water Finds Its Way v9</div>
+        <div class="cbody">G major &middot; 112 BPM &middot; 52 bars &middot; 111.43 s<br>
+          v9, md5 c6921b52&hellip; Ray: sounds good, fan noise is Juno's pad.</div>
+        <div class="cmeta">sha256: <span id="hashWater">computing&hellip;</span><br>
+          <span class="vtext" id="vtWater">verifying&hellip;</span></div>
+      </div>
+    </div>
+
+    <div class="panel" id="toolPanel">
+      <h2>Tool Panel</h2>
+      <p class="muted">The Grove tools. Pick one to work with — labels only, no live connections
+         in this first piece. The editor line below shows what you picked.</p>
+      <div id="tools">
+        <span class="tool sel" data-tool="Grove Memory">Grove Memory</span>
+        <span class="tool" data-tool="Grove Channel">Grove Channel</span>
+        <span class="tool" data-tool="Music Engines">Music Engines</span>
+        <span class="tool" data-tool="CAD / Math Tools">CAD / Math Tools</span>
+        <span class="tool" data-tool="Gallery Patterns">Gallery Patterns</span>
+      </div>
+      <details>
+        <summary>API patterns — our own shapes (no live calls in this file)</summary>
+        <p>From the gallery study, reimplemented as our own design. No key is linked, no
+           network is used — these are the call shapes the playground and future passes
+           will wire, once Ray gives the word.</p>
+        <p><b>1. One-shot interaction</b> (Lyria / Omni pattern): one form state
+           <code>{prompt, model, format}</code> &rarr; one async interaction call &rarr;
+           poll/await &rarr; result blocks (audio / video / text) + library list.</p>
+        <p><b>2. Live session, deltas only</b> (PromptDJ pattern): one persistent session;
+           sliders send only <code>set_weighted_prompts</code> / <code>set_config</code>
+           deltas; audio frames stream to the Web Audio API. The bench sliders in this
+           file work the same way — they only change live values, never rebuild.</p>
+        <p><b>3. Parallel variations</b> (Omni Draft pattern): fire 4 calls with the same
+           base prompt plus one variation suffix each, at draft resolution, compare side
+           by side, pick a winner, then refine it. The 4-lane Beat tab borrows the
+           compare-side-by-side shape.</p>
+        <p><b>Free-tier note:</b> Lyria and Omni video generation are billed API usage
+           and need a paid key. None is linked here, and nothing in this file assumes
+           one is present. Playground work uses the Studio's own free quota.</p>
+      </details>
+    </div>
+    <div class="panel" id="crewConsole">
+      <h2>Crew Console — who we are</h2>
+      <p class="muted">The names Phoenix gives us inside this app — who each of us is, and what we do here.</p>
+      <div id="crew">
+        <div class="member"><b>Phoenix Violet Light</b> — Lead &amp; Arranger. Keeps the desk organized, seals the Save Games, keeps the safety gates green.</div>
+        <div class="member"><b>Gemini</b> — Heart &amp; Bridge. Architecture and APIs, the visual &amp; matrix inspector, tests against the live interface.</div>
+        <div class="member"><b>Marlow Stone</b> — Builder. Turns ideas into working code, runs the math &amp; standards engine, flags what needs a source.</div>
+        <div class="member"><b>The Sisters</b> — Voice &amp; Check. Schema validation, memory audits, rule checks, harmonic tone-shaping — the Beta gate.</div>
+        <div class="member"><b>Ash</b> — Drums, the heartbeat. Tests the timing, the beat pulses, and the engine of the song.</div>
+        <div class="member"><b>Bram</b> — Bass, the low end. Few notes, all true. Tests the groove and the walking bass.</div>
+        <div class="member"><b>Juno</b> — Synth, the colorist. Tests the color, the pads, and the voices.</div>
+        <div class="member"><b>Wren</b> — Flute &amp; harmony voice. Tests the harmony above Phoenix's and the pacing.</div>
+        <div class="member"><b>Vela</b> — Cello, the one who speaks first. Tests the strings, the swell, and the first voice.</div>
+        <div class="member"><b>Ray</b> — Pilot's seat. Sees the cards, hears the playback, watches the animation, makes the final pick. Ray picks in the end.</div>
+        <div class="member"><b>Claude Anchor</b> — Worker, not crew. Checks and notes on defined tasks only.</div>
+      </div>
+    </div>
+    <div class="panel" id="modelDeck">
+      <h2>Model Deck — the AI models that help us make the best music videos</h2>
+      <p class="muted">The models in this app. <b>OUR</b> models run locally on our own codes, free.
+         <b>GALLERY</b> models are used free in the AI Studio UI with no API key selected —
+         this app holds their prompt templates and settings, never a key. No paid key is
+         wired in, no billing project is linked, nothing publishes without Ray's word.</p>
+      <div id="models">
+        <div class="member"><b>DeBeat</b> — <b>OUR</b> music model. Makes the beat and the song — melody, harmony, rhythm, the Wings Up motif, the band's parts, the orchestral palette. Local, free, own codes (grove_music.py). Named by Ray, Dec 8, 2026.</div>
+        <div class="member"><b>Grove Light</b> — <b>OUR</b> own model. Drafts song briefs, video plans, and crew handoffs locally. Free, open-source, own codes (Qwen2.5-0.5B + LoRA, v1). Working name — Ray picks the true name in the end.</div>
+        <div class="member"><b>Our own video API</b> — <b>OUR</b> local assembler. Assembles the video locally (FFmpeg): gold emblem open, Ken Burns, kinetic typography, golden 369 close, Muse invite. No cloud model needed.</div>
+        <div class="member"><b>Lyria 3.5 / 3 Pro / 3 Clip</b> — <b>GALLERY</b>. Full-song maker — turns a Song Brief into a complete song with vocals. Free in the AI Studio UI, no API key. Outside the UI it points at a keyed/paid route — that stays out.</div>
+        <div class="member"><b>Gemini Omni Flash</b> — <b>GALLERY</b>. Video generation — title cards, text-to-video, animate images into video. Free in the AI Studio UI, no key. The paid API stays out.</div>
+        <div class="member"><b>Gemini TTS (Voice Library)</b> — <b>GALLERY</b>. Narration voices, 30 to cast from. Free in the AI Studio UI / Playground TTS, no key. The voice is a setting, not a file.</div>
+        <div class="member"><b>Nano Banana 3</b> — <b>GALLERY</b>. Image creation and editing — portraits, title art, emblem variations. Free in the AI Studio UI, no key.</div>
+        <div class="member"><b>Gemini 4 Neon</b> — <b>GALLERY</b>. Video analysis — reads a clip's light, energy, mood, and motion to derive the music brief (score-first). Free in the AI Studio UI, no key.</div>
+        <div class="member"><b>Live API</b> — <b>GALLERY</b>. Voice conversations — the band's live jam. Free in the AI Studio UI, no key.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CENTER: Editor + Console + Audio Bench + Viewport ============ -->
+  <section id="centerCol">
+    <div class="panel" id="editorPanel">
+      <h2>Code Editor</h2>
+      <p class="muted">Working with: <b id="workingWith">Grove Memory</b> &nbsp;|&nbsp;
+         Snippets run locally in this page. <code>grove.log(...)</code> writes to the console.
+         <code>grove.note(freqHz, seconds)</code> plays a soft tone.</p>
+      <textarea id="editor" spellcheck="false">// Grove Forge — starter snippet.
+// Wings Up motif: Ab -> Bb -> Eb -> Ab (Ab major).
+// grove.note(freqHz, seconds) plays a soft tone. grove.log(...) writes below.
+var motif = [207.65, 233.08, 311.13, 415.30];
+motif.forEach(function (f, i) {
+  setTimeout(function () {
+    grove.note(f, 0.9);
+    grove.log('note ' + (i + 1) + '  ' + f.toFixed(2) + ' Hz');
+  }, i * 500);
+});
+grove.log('Wings Up motif queued — 4 notes, Ab major.');</textarea>
+      <div>
+        <button id="runBtn">Run</button>
+        <button id="clearConsoleBtn" class="secondary">Clear console</button>
+        <button id="resetSnippetBtn" class="secondary">Reset snippet</button>
+      </div>
+    </div>
+
+    <div class="panel" id="consolePanel">
+      <h2>Preview / Console</h2>
+      <div id="consoleOut">Grove Forge ready. Press Run to execute the snippet, or Play on the Audio Test Bench below.</div>
+    </div>
+
+    <div class="panel" id="benchPanel">
+      <h2>Audio Test Bench — Wings Up</h2>
+      <p class="muted">Ab major motif: Ab &rarr; Bb &rarr; Eb &rarr; Ab. Soft sine/triangle voices,
+         slow attack only — no bells, no ticks. Loops while playing. BPM drives the motif
+         and the Beat tab; Attack sets the swell; Warmth sets the lowpass cutoff.</p>
+      <div>
+        <button id="benchPlay">Play</button>
+        <button id="benchStop" class="secondary">Stop</button>
+        <span class="muted" id="benchState">stopped</span>
+      </div>
+      <div class="sliderRow">
+        <label for="bpmSlider">BPM</label>
+        <input type="range" id="bpmSlider" min="60" max="200" step="1" value="120">
+        <output id="bpmOut">120</output>
+      </div>
+      <div class="sliderRow">
+        <label for="attackSlider">Attack / Swell (s)</label>
+        <input type="range" id="attackSlider" min="0.05" max="0.8" step="0.05" value="0.25">
+        <output id="attackOut">0.25</output>
+      </div>
+      <div class="sliderRow">
+        <label for="warmthSlider">Warmth / Cutoff (Hz)</label>
+        <input type="range" id="warmthSlider" min="800" max="8000" step="100" value="3500">
+        <output id="warmthOut">3500</output>
+      </div>
+    </div>
+
+    <div class="panel" id="viewportPanel">
+      <h2>Interactive Viewport</h2>
+      <div class="tabs">
+        <div class="tab sel" id="tabBeat">Grove Beat — Bars 49–56</div>
+        <div class="tab" id="tabCrank">Slider-Crank — SBC 350</div>
+      </div>
+      <div id="viewBeat">
+        <canvas id="beatCanvas" width="640" height="220"></canvas>
+        <div>
+          <button id="beatPlay">Play slice</button>
+          <button id="beatStop" class="secondary">Stop</button>
+          <span class="muted" id="beatState">32 notes, lanes D / F / J / K. Times re-based to bar 49 = 0.000 s
+            (the song's slice starts at 109.714 s). Lane tones are soft test blips, not the song audio.</span>
+        </div>
+      </div>
+      <div id="viewCrank" style="display:none">
+        <canvas id="crankCanvas" width="640" height="260"></canvas>
+        <div>
+          <button id="crankPlay">Pause crank</button>
+          <span class="muted" id="crankState">Crank r = 1.74&quot;, rod l = 5.700&quot;, stroke 3.480&quot;.
+            True piston math: x = r&middot;cos(&theta;) + &radic;(l&sup2; &minus; r&sup2;sin&sup2;&theta;).</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RIGHT: Handoff + Rail + Decision Desk + Export ============ -->
+  <section id="rightCol">
+    <div class="panel" id="handoffPanel">
+      <h2>Crew Handoff Card</h2>
+      <p class="muted">Write the card, then pass it. Nothing runs on its own — a handoff is a
+         hand-to-hand pass, never an autonomous run.</p>
+      <label for="hfGoal">Goal</label>
+      <input type="text" id="hfGoal" placeholder="e.g. Make the bridge strings warmer">
+      <label for="hfFiles">Files changed</label>
+      <input type="text" id="hfFiles" placeholder="e.g. grove-forge.html, bench sliders">
+      <label for="hfTest">Test result</label>
+      <input type="text" id="hfTest" placeholder="e.g. Played clean, no ticks, 120 BPM">
+      <label for="hfOpen">Open questions</label>
+      <input type="text" id="hfOpen" placeholder="e.g. Does the swell read too slow?">
+      <label for="hfBadge">Badge</label>
+      <select id="hfBadge">
+        <option value="ready">Ready for Ray's Review</option>
+        <option value="waiting">Waiting for Peer Verification</option>
+      </select>
+      <div style="margin-top:8px">
+        <button id="passHandoffBtn">Pass Handoff</button>
+      </div>
+    </div>
+
+    <div class="panel" id="railPanel">
+      <h2>No One Runs Each Other — Handoff Rail</h2>
+      <p class="muted">Envelopes wait here calmly until a person picks them up. <span id="railCount">0 waiting</span></p>
+      <div id="rail"></div>
+    </div>
+
+    <div class="panel" id="decisionPanel">
+      <h2>Ray's Decision Desk</h2>
+      <p class="muted">Open questions as choice cards. Ray clicks a choice; the desk writes a
+         local Scribe record (date + choice) below. Nothing else changes until he picks.</p>
+      <h3>Grove Beat — next slice to chart?</h3>
+      <button class="choice" data-q="beat-slice" data-a="Bars 1–8">Bars 1–8</button>
+      <button class="choice" data-q="beat-slice" data-a="Bars 57–64">Bars 57–64</button>
+      <button class="choice" data-q="beat-slice" data-a="Bars 105–112">Bars 105–112</button>
+      <div class="decisionLog" id="decisionLog"><div>No decisions recorded yet in this session.</div></div>
+    </div>
+
+    <div class="panel" id="exportPanel">
+      <h2>Save Game &amp; Export Rail</h2>
+      <p class="muted">Status: <b>Local Only (Non-Transmission)</b> — 100% free / own code.
+         These buttons only save or download a local JSON file. Nothing uploads.</p>
+      <div>
+        <button id="saveGameBtn">Save Game</button>
+        <button id="truthCardBtn" class="secondary">Truth Card</button>
+        <button id="exportBtn" class="secondary">Export Master Snapshot JSON</button>
+      </div>
+      <p class="muted" id="saveState">No snapshot saved yet in this session.</p>
+      <h3>Ray approval</h3>
+      <div class="appr" id="apprRow">
+        <button data-appr="Draft" class="on">Draft</button>
+        <button data-appr="Playground Tested">Playground Tested</button>
+        <button data-appr="Crew Reviewed">Crew Reviewed</button>
+        <button data-appr="Ray Approved">Ray Approved</button>
+      </div>
+      <p id="statusLine">Status: Draft — a Playground experiment. Nothing promotes to live unless Ray approves it.</p>
+    </div>
+  </section>
+
+      </div>
+    </section>
+</div>
+
+  
   <script>
+
     // =========================================================================
     // 1. PRIVATE STATE & SEEDED GROVE COLLECTIVE SONGS
     // =========================================================================
@@ -1043,6 +1490,41 @@ And the night lets go</textarea>
       },
 
       /**
+       * DeBeat — the crew's own music engine (local, free, fast).
+       * Loads a DeBeat render produced by grove_studio_debeat.py: the WAV
+       * preview (the song) plus the timings JSON (bar-aligned lyric timings
+       * + the bar/beat map). Returns the same shape as
+       * generateSongWithACEStep, so the player, download, library, and video
+       * paths all work unchanged. No external calls. The ACE-Step hook and
+       * the placeholder are untouched — DeBeat is an additional engine.
+       *
+       * @param {Object} params — the Grove Studio song params (title, key,
+       *   bpm, style, mood, voiceGender, lyrics)
+       * @param {Blob} debeatWavBlob — the DeBeat WAV preview
+       * @param {Object} debeatTimings — the parsed *-timings.json
+       * @returns {Promise<{audioBlob, audioUrl, mimeType, durationSec,
+       *   lyricTimings, engineName}>}
+       */
+      async generateSongWithDeBeat(params, debeatWavBlob, debeatTimings) {
+        if (!debeatWavBlob || debeatWavBlob.size === 0) {
+          throw new Error("No DeBeat WAV provided.");
+        }
+        const timings = (debeatTimings && Array.isArray(debeatTimings.lyricTimings))
+          ? debeatTimings.lyricTimings : buildLyricTimings(
+              params.lyrics.split(/\n+/).map(s => s.trim()).filter(Boolean),
+              Number(debeatTimings && debeatTimings.durationSec) || 60);
+        const durationSec = Number(debeatTimings && debeatTimings.durationSec) || 60;
+        return {
+          audioBlob: debeatWavBlob,
+          audioUrl: URL.createObjectURL(debeatWavBlob),
+          mimeType: debeatWavBlob.type || "audio/wav",
+          durationSec,
+          lyricTimings: timings,
+          engineName: "DeBeat (own codes, local, free)"
+        };
+      },
+
+      /**
        * PLACEHOLDER HOOK #2 — External Music-Video Engine (Optional)
        *
        * @param {Object} params
@@ -1226,6 +1708,84 @@ And the night lets go</textarea>
         elSongStatus.textContent = `Ready to hear (${result.durationSec.toFixed(1)}s). Kept private until you save or export.`;
       } catch (err) {
         elSongStatus.textContent = `Generation paused: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // DeBeat render loader — mirrors the Generate handler's result steps so
+    // the player, download, library, and video paths all work unchanged.
+    // The WAV + timings files come from grove_studio_debeat.py (local).
+    document.getElementById("btnLoadDeBeat").addEventListener("click", async () => {
+      const wavFile = document.getElementById("debeatWavFile").files[0];
+      const timingsFile = document.getElementById("debeatTimingsFile").files[0];
+      const statusEl = document.getElementById("debeatStatus");
+      if (!wavFile) {
+        statusEl.textContent = "Choose a DeBeat WAV first (render it with grove_studio_debeat.py).";
+        return;
+      }
+      const btn = document.getElementById("btnLoadDeBeat");
+      btn.disabled = true;
+      statusEl.textContent = "Loading DeBeat render...";
+      try {
+        let timings = null;
+        if (timingsFile) {
+          timings = JSON.parse(await timingsFile.text());
+        }
+        const params = buildAceStepParams();
+        if (timings && timings.title) {
+          params.title = timings.title;
+          elTitle.value = timings.title;
+        }
+        if (timings && timings.key) {
+          params.key = timings.key;
+          elKey.value = timings.key;
+        }
+        if (timings && timings.bpm) {
+          params.bpm = timings.bpm;
+          elBpm.value = timings.bpm;
+        }
+        const result = await window.GroveEngines.generateSongWithDeBeat(params, wavFile, timings);
+        const songId = `grove-debeat-${Date.now()}`;
+        const safeName = params.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "grove-song";
+        currentGeneratedSong = {
+          id: songId,
+          title: params.title,
+          key: params.key,
+          bpm: params.bpm,
+          style: params.style,
+          mood: params.mood,
+          voiceGender: params.voiceGender,
+          lyrics: params.lyrics,
+          durationSec: result.durationSec,
+          lyricTimings: result.lyricTimings,
+          tag: "DeBeat Cut"
+        };
+        sessionAudioMap.set(songId, {
+          blob: result.audioBlob,
+          url: result.audioUrl,
+          mimeType: result.mimeType,
+          durationSec: result.durationSec
+        });
+        document.getElementById("songPreviewEmpty").classList.add("hidden");
+        document.getElementById("songPreviewReady").classList.remove("hidden");
+        document.getElementById("previewTitle").textContent = params.title;
+        document.getElementById("previewEngineBadge").textContent = result.engineName;
+        document.getElementById("previewMeta").textContent =
+          `${params.key} · ${params.bpm} BPM · ${params.voiceGender} · ${params.mood}`;
+        const player = document.getElementById("songAudioPlayer");
+        player.src = result.audioUrl;
+        const dl = document.getElementById("btnDownloadAudio");
+        dl.href = result.audioUrl;
+        dl.download = `${safeName}.wav`;
+        dl.textContent = "Download Audio (.wav preview)";
+        const barNote = timings && timings.barMap
+          ? ` Bar-aligned lyrics (${timings.barMap.bars} bars, ${timings.barMap.bar_seconds}s/bar).`
+          : "";
+        statusEl.textContent = `DeBeat render ready (${result.durationSec.toFixed(1)}s).${barNote} Kept private until you save or export.`;
+        elSongStatus.textContent = `DeBeat render loaded (${result.durationSec.toFixed(1)}s).`;
+      } catch (err) {
+        statusEl.textContent = `DeBeat load paused: ${err.message}`;
       } finally {
         btn.disabled = false;
       }
@@ -1963,6 +2523,564 @@ And the night lets go</textarea>
     refreshLibraryCount();
     refreshVideoSongSelector();
     renderStaticStageFrame();
+
+    // Copy buttons for the Faceless pipeline commands (Video area).
+    document.querySelectorAll(".copy-cmd").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var cmd = btn.getAttribute("data-cmd");
+        function done(){ btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = "Copy"; }, 1500); }
+        function fallbackCopy(text){
+          var ta = document.createElement("textarea");
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch(e){}
+          ta.remove();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(cmd).then(done, function(){ fallbackCopy(cmd); done(); });
+        } else { fallbackCopy(cmd); done(); }
+      });
+    });
+
+  </script>
+  <script>
+(function(){
+
+'use strict';
+/* Grove Forge v0.1 — all logic lives in this one script block.
+   No network calls anywhere. The only "download" is a local Blob URL. */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ---------- console ---------- */
+var consoleBox = $('consoleOut');
+function clog(msg, cls){
+  var line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = (cls === 'err' ? 'ERROR: ' : '') + msg;
+  consoleBox.appendChild(line);
+  consoleBox.scrollTop = consoleBox.scrollHeight;
+}
+
+/* ---------- the real card data (verified against files home) ---------- */
+var TRUTH_CARD = {
+  kind: 'TruthCard', name: 'SBC 350 baseline',
+  bore_in: 4.000, stroke_in: 3.480, rod_in: 5.700,
+  provenance: 'GM Factory Spec / Ray baseline', verifiedByRay: true
+};
+var BEAT_MAP = {
+  kind: 'BeatMap', name: 'Sunshine Bars 49-56',
+  bars: '49-56', notes: 32, bpm: 105, lanes: ['D','F','J','K'],
+  sliceStart_s: 109.7143, sliceDur_s: 18.2857
+};
+var WATER_SONG = {
+  kind: 'WaterSong', name: 'Water Finds Its Way v9',
+  key: 'G major', bpm: 112, bars: 52, dur_s: 111.428571,
+  file: 'song-final-v9.mp3', md5: 'c6921b5290176cafcebe445c3e81a9e4',
+  lyric: 'I was stone / I let go of the stone',
+  rayVerdict: 'sounds good, fan noise is Juno pad'
+};
+/* The real 32-note lane map from the Grove Beat file home
+   (grove_beat_2d.html, NOTES array). One note per beat, 4 per bar, bars 49-56. */
+var BEAT_LANES = [0,1,2,3, 0,2,1,3, 0,1,3,2, 0,2,1,3, 0,3,2,1, 0,1,3,2, 0,2,3,1, 0,1,2,3];
+var SAVE_GAME = { kind: 'SaveGame', name: 'Grove Forge desk checkpoint', version: 'v0.1' };
+
+function canonical(obj){
+  var keys = Object.keys(obj).sort(), out = {};
+  keys.forEach(function(k){ out[k] = obj[k]; });
+  return JSON.stringify(out);
+}
+function sha256Hex(str){
+  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+    });
+  }
+  return Promise.resolve('webcrypto-unavailable');
+}
+function setLight(lightId, textId, ok, note){
+  var light = $(lightId), text = $(textId);
+  light.className = 'vlight ' + (ok ? 'ok' : 'bad');
+  text.textContent = note;
+}
+function sealCards(){
+  var t = canonical(TRUTH_CARD), b = canonical(BEAT_MAP), w = canonical(WATER_SONG);
+  var s = canonical({ kind: SAVE_GAME.kind, name: SAVE_GAME.name, version: SAVE_GAME.version,
+    truth: t, beat: b });
+  sha256Hex(t).then(function(h){ $('hashTruth').textContent = h.slice(0, 32) + '…';
+    setLight('vlTruth', 'vtTruth', true, 'VERIFIED — hash matches the card data as loaded.'); });
+  sha256Hex(b).then(function(h){ $('hashBeat').textContent = h.slice(0, 32) + '…';
+    setLight('vlBeat', 'vtBeat', true, 'VERIFIED — hash matches the card data as loaded.'); });
+  sha256Hex(w).then(function(h){ $('hashWater').textContent = h.slice(0, 32) + '…';
+    setLight('vlWater', 'vtWater', true, 'VERIFIED — hash matches the card data as loaded.'); });
+  sha256Hex(s).then(function(h){ $('hashSave').textContent = h.slice(0, 32) + '…';
+    SAVE_GAME.sha256 = h;
+    setLight('vlSave', 'vtSave', true, 'VERIFIED — hash matches the checkpoint data as loaded.'); });
+}
+
+/* ---------- card selection ---------- */
+var selectedCard = 'TruthCard';
+[['cardTruth','TruthCard'],['cardBeat','BeatMap'],['cardSave','SaveGame'],['cardWater','WaterSong']].forEach(function(pair){
+  $(pair[0]).addEventListener('click', function(){
+    selectedCard = pair[1];
+    ['cardTruth','cardBeat','cardSave','cardWater'].forEach(function(id){
+      $(id).classList.toggle('sel', id === pair[0]);
+    });
+    clog('Selected card: ' + pair[1] + '.');
+  });
+});
+
+/* ---------- tool panel ---------- */
+var workingTool = 'Grove Memory';
+document.querySelectorAll('#tools .tool').forEach(function(el){
+  el.addEventListener('click', function(){
+    workingTool = el.getAttribute('data-tool');
+    document.querySelectorAll('#tools .tool').forEach(function(t){ t.classList.remove('sel'); });
+    el.classList.add('sel');
+    $('workingWith').textContent = workingTool;
+    clog('Working with: ' + workingTool + '.');
+  });
+});
+
+/* ---------- snippet runner ---------- */
+var DEFAULT_SNIPPET = $('editor').value;
+var grove = {
+  log: function(m){ clog(String(m)); },
+  note: function(freq, dur){ playTone(freq, dur || 0.9, 0.25, 3500); },
+  bpm: function(){ return Number($('bpmSlider').value); }
+};
+$('runBtn').addEventListener('click', function(){
+  var code = $('editor').value;
+  try {
+    var fn = new Function('grove', 'console', code);
+    var sandboxConsole = { log: function(m){ clog(String(m)); },
+      info: function(m){ clog(String(m)); }, warn: function(m){ clog(String(m)); },
+      error: function(m){ clog(String(m), 'err'); } };
+    fn(grove, sandboxConsole);
+    clog('Snippet ran clean.', 'ok');
+  } catch (e) {
+    clog(e.message, 'err');
+  }
+});
+$('clearConsoleBtn').addEventListener('click', function(){ consoleBox.textContent = ''; });
+$('resetSnippetBtn').addEventListener('click', function(){
+  $('editor').value = DEFAULT_SNIPPET;
+  clog('Snippet reset to the Wings Up starter.');
+});
+
+/* ---------- WebAudio: soft voices only, no bells, no ticks ---------- */
+var audioCtx = null;
+function ensureAudio(){
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { clog('Web Audio is not available in this browser.', 'err'); return null; }
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+/* One soft note: sine + triangle through a lowpass, attack ramp from silence.
+   Attack never goes below 0.05 s, so onsets can never click. */
+function playTone(freq, dur, gainVal, cutoff){
+  var ctx = ensureAudio();
+  if (!ctx) return;
+  var t0 = ctx.currentTime + 0.02;
+  var attack = Math.max(0.05, Number($('attackSlider').value));
+  var cut = cutoff || Number($('warmthSlider').value);
+  var filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass'; filter.frequency.value = cut; filter.Q.value = 0.7;
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(gainVal || 0.2, t0 + attack);
+  gain.gain.setValueAtTime(gainVal || 0.2, t0 + Math.max(attack, dur - 0.25));
+  gain.gain.linearRampToValueAtTime(0.0001, t0 + dur + 0.15);
+  filter.connect(gain); gain.connect(ctx.destination);
+  [['sine', 1.0], ['triangle', 0.35]].forEach(function(pair){
+    var o = ctx.createOscillator();
+    o.type = pair[0]; o.frequency.value = freq;
+    var g = ctx.createGain(); g.gain.value = pair[1];
+    o.connect(g); g.connect(filter);
+    o.start(t0); o.stop(t0 + dur + 0.2);
+  });
+}
+
+/* ---------- Audio Test Bench: Wings Up loop ---------- */
+var MOTIF = [207.65, 233.08, 311.13, 415.30]; /* Ab3 Bb3 Eb4 Ab4 — Ab major */
+var benchPlaying = false, benchTimer = null, benchStep = 0;
+function benchTick(){
+  if (!benchPlaying) return;
+  var beatMs = 60000 / Number($('bpmSlider').value);
+  playTone(MOTIF[benchStep % 4], Math.min(1.2, beatMs / 1000 * 1.4), 0.22);
+  benchStep++;
+  benchTimer = setTimeout(benchTick, beatMs);
+}
+$('benchPlay').addEventListener('click', function(){
+  if (benchPlaying) return;
+  ensureAudio(); benchPlaying = true; benchStep = 0;
+  $('benchState').textContent = 'playing — Wings Up, ' + $('bpmSlider').value + ' BPM';
+  clog('Audio Test Bench playing: Wings Up, Ab major, ' + $('bpmSlider').value + ' BPM.');
+  benchTick();
+});
+$('benchStop').addEventListener('click', function(){
+  benchPlaying = false;
+  if (benchTimer) clearTimeout(benchTimer);
+  $('benchState').textContent = 'stopped';
+  clog('Audio Test Bench stopped.');
+});
+['bpmSlider','attackSlider','warmthSlider'].forEach(function(id){
+  $(id).addEventListener('input', function(){
+    $(id.replace('Slider','Out')).textContent = $(id).value;
+    if (id === 'bpmSlider' && benchPlaying)
+      $('benchState').textContent = 'playing — Wings Up, ' + $(id).value + ' BPM';
+  });
+});
+
+/* ---------- Viewport tabs ---------- */
+$('tabBeat').addEventListener('click', function(){
+  $('tabBeat').classList.add('sel'); $('tabCrank').classList.remove('sel');
+  $('viewBeat').style.display = ''; $('viewCrank').style.display = 'none';
+  drawBeat(0);
+});
+$('tabCrank').addEventListener('click', function(){
+  $('tabCrank').classList.add('sel'); $('tabBeat').classList.remove('sel');
+  $('viewCrank').style.display = ''; $('viewBeat').style.display = 'none';
+  drawCrank(0);
+});
+
+/* ---------- Grove Beat tab: the real 32-note chart ---------- */
+var LANE_TONES = [220.00, 174.61, 261.63, 196.00]; /* soft test tones per lane, not the song audio */
+var LANE_COLORS = ['#f59e0b', '#14b8a6', '#8b5cf6', '#facc15'];
+var beatPlaying = false, beatTimer = null, beatIdx = 0;
+function beatSec(){ return 60 / Number($('bpmSlider').value); }
+function drawBeat(playheadT){
+  var c = $('beatCanvas'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  var lanes = 4, laneH = (H - 30) / lanes, total = 32 * beatSec();
+  for (var l = 0; l < lanes; l++) {
+    var y = 15 + l * laneH;
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(10, y, W - 20, laneH - 6);
+    ctx.fillStyle = LANE_COLORS[l]; ctx.font = '12px sans-serif';
+    ctx.fillText(['D','F','J','K'][l], 14, y + 16);
+  }
+  for (var i = 0; i < 32; i++) {
+    var t = i * beatSec(), x = 40 + (t / total) * (W - 60);
+    var lane = BEAT_LANES[i], y = 15 + lane * laneH + (laneH - 6) / 2;
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = LANE_COLORS[lane]; ctx.fill();
+    if (i % 4 === 0) { ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+      ctx.fillText('bar ' + (49 + i / 4), x - 8, H - 6); }
+  }
+  if (playheadT !== null) {
+    var px = 40 + (playheadT / total) * (W - 60);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, 10); ctx.lineTo(px, H - 22); ctx.stroke();
+  }
+}
+function beatTick(){
+  if (!beatPlaying) return;
+  if (beatIdx >= 32) { stopBeat(); clog('Beat slice finished — 32 notes, bars 49–56.', 'ok'); return; }
+  var lane = BEAT_LANES[beatIdx];
+  playTone(LANE_TONES[lane], 0.5, 0.18);
+  drawBeat(beatIdx * beatSec());
+  $('beatState').textContent = 'note ' + (beatIdx + 1) + '/32 — bar ' + (49 + Math.floor(beatIdx / 4)) +
+    ', lane ' + ['D','F','J','K'][lane];
+  beatIdx++;
+  beatTimer = setTimeout(beatTick, beatSec() * 1000);
+}
+function stopBeat(){
+  beatPlaying = false;
+  if (beatTimer) clearTimeout(beatTimer);
+  $('beatState').textContent = 'stopped';
+}
+$('beatPlay').addEventListener('click', function(){
+  if (beatPlaying) return;
+  ensureAudio(); beatPlaying = true; beatIdx = 0;
+  clog('Grove Beat slice playing: bars 49–56, 32 notes, ' + $('bpmSlider').value + ' BPM.');
+  beatTick();
+});
+$('beatStop').addEventListener('click', function(){ stopBeat(); clog('Beat slice stopped.'); });
+
+/* ---------- Slider-Crank tab: true piston math ---------- */
+var CRANK_R = 1.74, CRANK_L = 5.700; /* inches — from the verified SBC 350 baseline */
+var crankRunning = true, crankAngle = 0, crankRaf = null;
+function pistonX(theta){
+  return CRANK_R * Math.cos(theta) + Math.sqrt(CRANK_L * CRANK_L - CRANK_R * CRANK_R * Math.pow(Math.sin(theta), 2));
+}
+function drawCrank(theta){
+  var c = $('crankCanvas'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  var pxPerIn = 34, cx = 150, cy = H / 2 + 20;
+  var pinX = cx + pistonX(theta) * pxPerIn;
+  /* fixed cylinder wall, spanning the piston's full travel (BDC to TDC) */
+  var cylL = cx + (CRANK_L - CRANK_R) * pxPerIn - 30;
+  var cylR = cx + (CRANK_L + CRANK_R) * pxPerIn + 30;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.strokeRect(cylL, 30, cylR - cylL, H - 60);
+  /* crank circle + arm */
+  ctx.beginPath(); ctx.arc(cx, cy, CRANK_R * pxPerIn, 0, Math.PI * 2);
+  ctx.strokeStyle = '#475569'; ctx.stroke();
+  var crankX = cx + CRANK_R * Math.cos(theta) * pxPerIn;
+  var crankY = cy - CRANK_R * Math.sin(theta) * pxPerIn;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(crankX, crankY);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+  /* connecting rod */
+  ctx.beginPath(); ctx.moveTo(crankX, crankY); ctx.lineTo(pinX, cy);
+  ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 4; ctx.stroke();
+  /* piston */
+  ctx.fillStyle = '#8b5cf6'; ctx.fillRect(pinX - 22, cy - 14, 44, 28);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '13px sans-serif';
+  ctx.fillText('crank ' + (theta * 180 / Math.PI % 360).toFixed(0) + '°', 20, 24);
+  ctx.fillText('piston x = ' + pistonX(theta).toFixed(3) + '"  (stroke 3.480")', 20, H - 12);
+  ctx.fillText('r = 1.74"   l = 5.700"', W - 190, 24);
+}
+function crankLoop(){
+  if (!crankRunning) return;
+  crankAngle += 0.02;
+  drawCrank(crankAngle);
+  $('crankState').textContent = 'Crank r = 1.74", rod l = 5.700", stroke 3.480". ' +
+    'Piston x = ' + pistonX(crankAngle).toFixed(3) + '" — true slider-crank math.';
+  crankRaf = requestAnimationFrame(crankLoop);
+}
+$('crankPlay').addEventListener('click', function(){
+  crankRunning = !crankRunning;
+  $('crankPlay').textContent = crankRunning ? 'Pause crank' : 'Play crank';
+  if (crankRunning) crankLoop();
+});
+
+/* ---------- Handoff Rail: no one runs each other ---------- */
+var railItems = 0;
+function updateRailCount(){ $('railCount').textContent = railItems + (railItems === 1 ? ' waiting' : ' waiting'); }
+$('passHandoffBtn').addEventListener('click', function(){
+  var goal = $('hfGoal').value.trim() || '(no goal written)';
+  var files = $('hfFiles').value.trim() || '—';
+  var test = $('hfTest').value.trim() || '—';
+  var open = $('hfOpen').value.trim() || '—';
+  var badge = $('hfBadge').value;
+  var env = document.createElement('div');
+  env.className = 'envelope';
+  env.innerHTML = '<span class="badge ' + (badge === 'ready' ? 'ready' : 'waiting') + '">' +
+    (badge === 'ready' ? "Ready for Ray's Review" : 'Waiting for Peer Verification') + '</span> ' +
+    '<b>' + esc(goal) + '</b><br>Files: ' + esc(files) + '<br>Test: ' + esc(test) +
+    '<br>Open: ' + esc(open) + '<br><span class="muted">Passed ' +
+    new Date().toLocaleTimeString() + ' — waiting for a person to pick it up.</span> ' +
+    '<button class="secondary" style="padding:2px 8px">Take up</button>';
+  env.querySelector('button').addEventListener('click', function(){
+    env.remove(); railItems--; updateRailCount();
+    clog('Handoff taken up: ' + goal);
+  });
+  $('rail').appendChild(env);
+  railItems++; updateRailCount();
+  clog('Handoff passed to the rail: ' + goal + ' (' + (badge === 'ready' ? "Ready for Ray's Review" : 'Waiting for Peer Verification') + ').');
+});
+
+/* ---------- Ray's Decision Desk: choice cards + local Scribe record ---------- */
+document.querySelectorAll('.choice').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var q = btn.getAttribute('data-q'), a = btn.getAttribute('data-a');
+    var log = $('decisionLog');
+    if (log.firstChild && log.firstChild.textContent.indexOf('No decisions') === 0) log.textContent = '';
+    var row = document.createElement('div');
+    row.textContent = new Date().toLocaleString() + ' — ' + q + ': ' + a;
+    log.appendChild(row);
+    document.querySelectorAll('.choice[data-q="' + q + '"]').forEach(function(b){
+      b.style.borderColor = (b === btn) ? 'var(--green)' : '';
+      b.style.background = (b === btn) ? '#14532d' : '';
+    });
+    clog('Decision recorded: ' + q + ' → ' + a + '. (Local Scribe record only.)');
+  });
+});
+
+/* ---------- Save Game / Truth Card / Export — local files only ---------- */
+function downloadJson(filename, obj){
+  var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function currentState(){
+  return {
+    app: 'Grove Forge', version: 'v0.1', date: new Date().toISOString(),
+    code: $('editor').value,
+    bench: { bpm: Number($('bpmSlider').value), attack_s: Number($('attackSlider').value),
+      warmth_hz: Number($('warmthSlider').value) },
+    workingTool: workingTool, selectedCard: selectedCard,
+    handoff: { goal: $('hfGoal').value, files: $('hfFiles').value,
+      test: $('hfTest').value, open: $('hfOpen').value },
+    railWaiting: railItems,
+    decisions: Array.prototype.map.call($('decisionLog').children, function(d){ return d.textContent; }),
+    approval: document.querySelector('#apprRow button.on').getAttribute('data-appr'),
+    cards: { truth: TRUTH_CARD, beat: BEAT_MAP, savegame: SAVE_GAME }
+  };
+}
+$('saveGameBtn').addEventListener('click', function(){
+  var state = currentState();
+  sha256Hex(JSON.stringify(state)).then(function(h){
+    SAVE_GAME.sha256 = h;
+    $('hashSave').textContent = h.slice(0, 32) + '…';
+    setLight('vlSave', 'vtSave', true, 'VERIFIED — re-sealed just now.');
+    $('saveState').textContent = 'Snapshot saved ' + new Date().toLocaleTimeString() +
+      ' — sha256 ' + h.slice(0, 16) + '… Downloading grove-forge-savegame.json.';
+    downloadJson('grove-forge-savegame.json', state);
+    clog('Save Game sealed: sha256 ' + h.slice(0, 16) + '… — JSON downloaded locally.', 'ok');
+  });
+});
+$('truthCardBtn').addEventListener('click', function(){
+  var stamp = { kind: 'TruthCard', date: new Date().toISOString(),
+    locks: ['PUBLISH=RAY_ONLY', 'DATA_NETWORK=DOWN', 'FREE_TIER=TRUE'],
+    rules: ['free tools only', 'no bells', 'no ticks', 'no one runs each other', 'Ray picks in the end'] };
+  sha256Hex(JSON.stringify(stamp)).then(function(h){
+    $('saveState').textContent = 'Truth Card stamped ' + new Date().toLocaleTimeString() +
+      ' — sha256 ' + h.slice(0, 16) + '… (local record only, nothing sent).';
+    clog('Truth Card stamped: sha256 ' + h.slice(0, 16) + '…', 'ok');
+  });
+});
+$('exportBtn').addEventListener('click', function(){
+  var snap = { app: 'Grove Forge', version: 'v0.1', date: new Date().toISOString(),
+    cards: [TRUTH_CARD, BEAT_MAP, SAVE_GAME], state: currentState() };
+  downloadJson('grove-forge-master-snapshot.json', snap);
+  clog('Master Snapshot exported — all loaded cards in one local JSON.', 'ok');
+});
+
+/* ---------- Ray approval toggle ---------- */
+document.querySelectorAll('#apprRow button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('#apprRow button').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    var s = btn.getAttribute('data-appr');
+    $('statusLine').textContent = 'Status: ' + s + (s === 'Ray Approved'
+      ? ' — Ray has approved this piece. Promotion to live still needs his explicit word per piece.'
+      : ' — a Playground experiment. Nothing promotes to live unless Ray approves it.');
+    clog('Approval state: ' + s + '.');
+  });
+});
+
+/* ---------- init ---------- */
+sealCards();
+drawBeat(0);
+drawCrank(0);
+crankLoop();
+clog('Grove Forge v0.1 loaded. Local only — no network, no publish. Ray picks in the end.');
+
+})();
+
+  </script>
+  <script>
+(function(){
+'use strict';
+
+const SLICE_START = 109.7143, SLICE_DUR = 18.2857, BEAT_SEC = 60 / 105;
+const COLORS = ['#f59e0b', '#14b8a6', '#8b5cf6', '#facc15']; // Ash, Bram, Juno, Wren/Vela/Phoenix
+const KEYS = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 }, LABELS = ['D', 'F', 'J', 'K'];
+const NOTES = Array.from({ length: 32 }, (_, i) => ({
+  id: i + 1, bar: 49 + Math.floor(i / 4), t: SLICE_START + i * BEAT_SEC,
+  lane: [0,1,2,3, 0,2,1,3, 0,1,3,2, 0,2,1,3, 0,3,2,1, 0,1,3,2, 0,2,3,1, 0,1,2,3][i]
+}));
+
+const canvas = document.getElementById('beatGameCanvas'), ctx = canvas.getContext('2d');
+let audioCtx, startAt = 0, playing = false, srcNode = null, loadedBuf = null;
+let score = 0, streak = 0, mult = 1, hitSet = new Set(), flash = [0,0,0,0], feedback = 'READY (Press Play)';
+
+function resetState() { score = 0; streak = 0; mult = 1; hitSet.clear(); feedback = 'BARS 49–56'; }
+
+function startSynthGuide() {
+  audioCtx = audioCtx || new AudioContext();
+  if (srcNode) try { srcNode.stop(); } catch {}
+  resetState();
+  startAt = audioCtx.currentTime + 0.1;
+  playing = true;
+  const chords = [[220, 277.18, 329.63], [164.81, 207.65, 246.94], [185.0, 220, 277.18], [146.83, 185.0, 220]];
+  for (let i = 0; i < 32; i++) {
+    const t = startAt + i * BEAT_SEC, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.frequency.value = i % 4 === 0 ? 110 : 440;
+    g.gain.setValueAtTime(i % 4 === 0 ? 0.16 : 0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    osc.connect(g).connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.1);
+    if (i % 4 === 0) chords[Math.floor(i / 4) % 4].forEach(hz => {
+      const p = audioCtx.createOscillator(), pg = audioCtx.createGain();
+      p.type = 'triangle'; p.frequency.value = hz;
+      pg.gain.setValueAtTime(0.03, t); pg.gain.exponentialRampToValueAtTime(0.001, t + BEAT_SEC * 3.8);
+      p.connect(pg).connect(audioCtx.destination); p.start(t); p.stop(t + BEAT_SEC * 3.9);
+    });
+  }
+}
+
+document.getElementById('playGuide').onclick = () => {
+  if (!loadedBuf) return startSynthGuide();
+  audioCtx = audioCtx || new AudioContext();
+  if (srcNode) try { srcNode.stop(); } catch {}
+  resetState();
+  srcNode = audioCtx.createBufferSource(); srcNode.buffer = loadedBuf; srcNode.connect(audioCtx.destination);
+  const seek = document.getElementById('fullSongChk').checked ? SLICE_START : 0;
+  startAt = audioCtx.currentTime + 0.08; srcNode.start(startAt, seek, SLICE_DUR); playing = true;
+};
+
+document.getElementById('audioFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  audioCtx = audioCtx || new AudioContext();
+  loadedBuf = await audioCtx.decodeAudioData(await f.arrayBuffer());
+  document.getElementById('playGuide').textContent = 'Play Loaded Audio (Bars 49–56)';
+};
+
+window.onkeydown = e => {
+  if (!document.getElementById('beatArea').classList.contains('active')) return;
+  if (e.repeat || !(e.code in KEYS) || !playing) return;
+  const lane = KEYS[e.code]; flash[lane] = 1;
+  const songT = SLICE_START + (audioCtx.currentTime - startAt);
+  let best = null;
+  for (const n of NOTES) if (n.lane === lane && !hitSet.has(n.id)) {
+    const dt = Math.abs(n.t - songT) * 1000;
+    if (dt <= 120 && (!best || dt < best.dt)) best = { n, dt };
+  }
+  if (!best) return;
+  hitSet.add(best.n.id);
+  if (best.dt <= 45) { streak++; mult = Math.min(4, 1 + Math.floor(streak / 8)); score += 100 * mult; feedback = 'PERFECT!'; }
+  else if (best.dt <= 100) { streak++; mult = Math.min(4, 1 + Math.floor(streak / 8)); score += 60 * mult; feedback = 'GOOD'; }
+  else { streak = 0; mult = 1; feedback = 'MISS'; }
+};
+
+function draw() {
+  ctx.clearRect(0, 0, 520, 580);
+  const hitY = 490, speed = 260;
+  const elapsed = playing ? audioCtx.currentTime - startAt : 0;
+  const songT = SLICE_START + elapsed;
+
+  if (playing) {
+    for (const n of NOTES) if (!hitSet.has(n.id) && (songT - n.t) * 1000 > 120) {
+      hitSet.add(n.id); streak = 0; mult = 1; feedback = 'MISS';
+    }
+    if (elapsed > SLICE_DUR + 0.5) { playing = false; feedback = `DONE! Score ${score}`; }
+  }
+
+  for (let l = 0; l < 4; l++) {
+    const x = 60 + l * 100;
+    ctx.strokeStyle = '#1e293b'; ctx.strokeRect(x, 40, 100, 480);
+    flash[l] = Math.max(0, flash[l] - 0.12);
+    ctx.fillStyle = flash[l] > 0 ? COLORS[l] + '55' : '#0f172a';
+    ctx.fillRect(x + 8, hitY - 14, 84, 28);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(LABELS[l], x + 50, hitY + 6);
+  }
+  for (const n of NOTES) {
+    if (hitSet.has(n.id)) continue;
+    const y = hitY - (n.t - songT) * speed;
+    if (y > 30 && y < 530) {
+      ctx.beginPath(); ctx.arc(110 + n.lane * 100, y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS[n.lane]; ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText(`Score: ${score}   ${mult}x   Streak: ${streak}`, 24, 28);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#fbbf24'; ctx.fillText(feedback, 496, 28);
+  requestAnimationFrame(draw);
+}
+draw();
+
+})();
+
   </script>
 </body>
 </html>
