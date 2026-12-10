@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Grove — Infinite Light, Protection & Open Home</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070914;
+      color: #f6efe6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #glCanvas { z-index: 1; }
+    #sceneCanvas { z-index: 2; cursor: grab; touch-action: none; }
+    #sceneCanvas:active { cursor: grabbing; }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    .hud.hidden { opacity: 0; }
+    .hud.hidden * { pointer-events: none !important; }
+
+    .card {
+      pointer-events: auto;
+      background: rgba(11, 14, 28, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 214, 153, 0.16);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(255, 165, 88, 0.05);
+      border-radius: 16px;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .room-badge {
+      padding: 14px 18px;
+      max-width: 440px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffb86c;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+    .room-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #fff6ea;
+      margin-bottom: 5px;
+    }
+    .room-desc {
+      font-size: 13px;
+      line-height: 1.48;
+      color: rgba(242, 232, 222, 0.8);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      pointer-events: auto;
+    }
+
+    .btn {
+      pointer-events: auto;
+      background: rgba(14, 18, 36, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f4ece2;
+      border: 1px solid rgba(255, 214, 153, 0.2);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: rgba(36, 42, 78, 0.78);
+      border-color: rgba(255, 198, 128, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn.active {
+      background: linear-gradient(135deg, rgba(255, 148, 77, 0.32), rgba(114, 165, 255, 0.26));
+      border-color: rgba(255, 196, 120, 0.65);
+      color: #fff8ee;
+      box-shadow: 0 0 18px rgba(255, 152, 82, 0.25);
+    }
+
+    .controls-panel {
+      position: fixed;
+      top: 72px;
+      right: 18px;
+      width: 270px;
+      padding: 16px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-panel.open { display: flex; }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(245, 236, 224, 0.85);
+    }
+    .slider-val {
+      color: #ffb86c;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ff9f59;
+      cursor: pointer;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      pointer-events: none;
+    }
+    .room-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 6px;
+      border-radius: 999px;
+      pointer-events: auto;
+    }
+    .room-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(242, 232, 222, 0.78);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .room-pill:hover {
+      color: #fff6ea;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .room-pill.active {
+      background: rgba(255, 166, 94, 0.22);
+      border-color: rgba(255, 190, 118, 0.55);
+      color: #fff7ec;
+      box-shadow: 0 0 14px rgba(255, 152, 82, 0.22);
+    }
+
+    .hint-line {
+      font-size: 11.5px;
+      color: rgba(235, 228, 222, 0.65);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .touch-pad {
+      display: none;
+      position: fixed;
+      bottom: 92px;
+      left: 18px;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    @media (pointer: coarse) {
+      .touch-pad { display: grid; grid-template-columns: repeat(3, 40px); }
+    }
+    .t-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 214, 153, 0.22);
+      background: rgba(14, 18, 36, 0.62);
+      color: #fff4e6;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <canvas id="sceneCanvas"></canvas>
+
+  <div class="hud" id="hud">
+    <div class="top-bar">
+      <div class="card room-badge">
+        <div class="eyebrow">The Grove &bull; Open Sanctuary</div>
+        <div class="room-title" id="roomTitle">The Hearth</div>
+        <div class="room-desc" id="roomDesc">
+          The living heart where energy and matter coalesce in golden filaments, breathing thermal warmth outward to every connected room — never taking over, always inviting.
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="soundBtn" title="Toggle gentle generative harmonic music">
+          <span>&#9834;</span> <span id="soundLabel">Hear the Grove</span>
+        </button>
+        <button class="btn" id="tuneBtn" title="Tune light breath, frequency, warmth &amp; protection">
+          <span>&#9881;</span> Tune Light
+        </button>
+        <button class="btn" id="hideHudBtn" title="Hide interface (Press H)">
+          Hide UI
+        </button>
+      </div>
+    </div>
+
+    <div class="card controls-panel" id="controlsPanel">
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Breath Pace</span>
+          <span class="slider-val" id="valBreath">1.0x</span>
+        </div>
+        <input type="range" id="slBreath" min="0.25" max="2.5" step="0.05" value="1.0" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Wave Frequency</span>
+          <span class="slider-val" id="valFreq">1.0x</span>
+        </div>
+        <input type="range" id="slFreq" min="0.4" max="2.4" step="0.05" value="1.0" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Thermal Warmth</span>
+          <span class="slider-val" id="valWarmth">1.0x</span>
+        </div>
+        <input type="range" id="slWarmth" min="0.3" max="1.8" step="0.05" value="1.0" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Protective Depth</span>
+          <span class="slider-val" id="valProtect">1.0x</span>
+        </div>
+        <input type="range" id="slProtect" min="0.4" max="1.8" step="0.05" value="1.0" />
+      </div>
+    </div>
+
+    <div class="touch-pad" id="touchPad">
+      <div></div>
+      <button class="t-btn" data-move="fwd">&#9650;</button>
+      <div></div>
+      <button class="t-btn" data-move="left">&#9664;</button>
+      <button class="t-btn" data-move="back">&#9660;</button>
+      <button class="t-btn" data-move="right">&#9654;</button>
+    </div>
+
+    <div class="bottom-dock">
+      <div class="card room-nav" id="roomNav"></div>
+      <div class="hint-line">
+        WASD / Arrows to walk &bull; Drag to look around &bull; Click anywhere to weave light &bull; H to toggle UI
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. ROOM DEFINITIONS — Connected Open Sanctuary Spaces
+    // =========================================================================
+    const ROOMS = [
+      {
+        id: "porch",
+        name: "Welcome Porch",
+        pos: { x: 0, y: 2.3, z: -27.0 },
+        yaw: 0.0,
+        pitch: 0.07,
+        desc: "Beneath towering, awe-inspiring arches of deep violet and indigo protection, warm thermal light spills freely across the open threshold to invite everyone home.",
+        chord: [130.81, 196.0, 261.63, 329.63]
+      },
+      {
+        id: "hearth",
+        name: "The Hearth",
+        pos: { x: 0, y: 2.3, z: -10.5 },
+        yaw: 0.0,
+        pitch: 0.05,
+        desc: "The living heart where energy and matter coalesce in golden filaments, breathing thermal warmth outward to every connected room — never taking over, always inviting.",
+        chord: [146.83, 220.0, 293.66, 369.99]
+      },
+      {
+        id: "music",
+        name: "Music Hall",
+        pos: { x: 23.5, y: 2.3, z: 2.0 },
+        yaw: -1.55,
+        pitch: 0.07,
+        desc: "Infinite bands of fluctuating frequencies weave through the open canopy like visible harmony. Family gathers near resonant strings; every doorway stays open to the fire.",
+        chord: [164.81, 246.94, 329.63, 392.0]
+      },
+      {
+        id: "creation",
+        name: "Creation Alcove",
+        pos: { x: -23.5, y: 2.3, z: 2.0 },
+        yaw: 1.55,
+        pitch: 0.07,
+        desc: "Light condenses into living structure and shared imagination. Here anyone can shape waveforms, breathe new matter into being, and create side by side.",
+        chord: [174.61, 261.63, 349.23, 440.0]
+      },
+      {
+        id: "sanctuary",
+        name: "Quiet Sanctuary",
+        pos: { x: 0, y: 2.3, z: 23.5 },
+        yaw: Math.PI,
+        pitch: 0.05,
+        desc: "Soft twilight waves and gentle rose-amber reflections hold a quiet space to simply rest and be yourself, still looking straight back toward the family and the Hearth.",
+        chord: [130.81, 196.0, 246.94, 293.66]
+      }
+    ];
+
+    // =========================================================================
+    // 2. CAMERA, STATE & SMOOTH NAVIGATION
+    // =========================================================================
+    const state = {
+      cam: { x: 0, y: 2.3, z: -10.5, yaw: 0.0, pitch: 0.05 },
+      targetCam: null,
+      params: { breath: 1.0, freq: 1.0, warmth: 1.0, protect: 1.0 },
+      keys: Object.create(null),
+      touchMove: { fwd: false, back: false, left: false, right: false },
+      dragging: false,
+      dragMoved: 0,
+      lastPointer: { x: 0, y: 0 },
+      activeRoomId: "hearth",
+      ripples: [],
+      audioEnergy: 0.0,
+      hudHidden: false
+    };
+
+    const glCanvas = document.getElementById("glCanvas");
+    const sceneCanvas = document.getElementById("sceneCanvas");
+    const ctx = sceneCanvas.getContext("2d");
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      glCanvas.width = Math.floor(width * Math.min(dpr, 1.5));
+      glCanvas.height = Math.floor(height * Math.min(dpr, 1.5));
+      sceneCanvas.width = Math.floor(width * dpr);
+      sceneCanvas.height = Math.floor(height * dpr);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // =========================================================================
+    // 3. WEBGL1 VOLUMETRIC INFINITE LIGHT & THERMAL SHADER
+    // =========================================================================
+    let gl = null;
+    let glProg = null;
+    let uniforms = {};
+
+    function initWebGL() {
+      try {
+        gl = glCanvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" })
+          || glCanvas.getContext("experimental-webgl");
+      } catch (e) {
+        gl = null;
+      }
+      if (!gl) return false;
+
+      const vsSrc = `
+        attribute vec2 aPos;
+        void main() {
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const fsSrc = `
+        precision highp float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform vec3 uCamPos;
+        uniform float uYaw;
+        uniform float uPitch;
+        uniform float uFov;
+        uniform float uBreath;
+        uniform float uFreq;
+        uniform float uWarmth;
+        uniform float uProtect;
+        uniform float uAudio;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        vec3 evalLightBands(vec3 ro, vec3 rd, float breathPhase) {
+          vec3 accum = vec3(0.0);
+          float breath = 0.78 + 0.22 * sin(breathPhase);
+
+          for (int i = 0; i < 14; i++) {
+            float fi = float(i);
+            float t = 6.0 + fi * 4.4;
+            vec3 p = ro + rd * t;
+            if (p.y < -0.5) continue;
+
+            float waveA = sin(p.x * 0.14 * uFreq + uTime * 0.45 * uBreath + fi * 0.7) * 2.6
+                        + cos(p.z * 0.11 * uFreq - uTime * 0.35 * uBreath) * 2.1;
+            float waveB = sin((p.x + p.z) * 0.09 * uFreq - uTime * 0.52 * uBreath + fi * 1.1) * 3.0;
+
+            float bandH = 6.0 + fi * 1.15 + waveA;
+            float distBand = abs(p.y - bandH);
+            float ribbon = exp(-distBand * (0.48 - 0.012 * fi)) * (0.28 + 0.12 * sin(p.x * 0.25 + uTime));
+
+            float archRadius = length(p.xz);
+            float ringDist = abs(sin(archRadius * 0.085 - uTime * 0.12 * uBreath + fi * 0.3));
+            float veil = exp(-ringDist * 7.5) * smoothstep(2.0, 14.0, p.y) * 0.22 * uProtect;
+
+            float shimmer = 0.5 + 0.5 * sin(waveB * 2.4 + p.y * 0.6);
+
+            vec3 colAqua = vec3(0.28, 0.88, 0.94);
+            vec3 colViolet = vec3(0.42, 0.30, 0.88) * uProtect;
+            vec3 colOrchid = vec3(0.78, 0.45, 0.96);
+            vec3 colGold = vec3(1.0, 0.74, 0.38) * uWarmth;
+
+            vec3 bandCol = mix(colAqua, colOrchid, shimmer);
+            bandCol = mix(bandCol, colGold, exp(-archRadius * 0.045) * 0.65);
+
+            accum += bandCol * ribbon * (0.42 + 0.28 * uAudio) * breath;
+            accum += colViolet * veil * (0.55 + 0.45 * breath);
+          }
+          return accum;
+        }
+
+        vec3 evalThermalCore(vec3 ro, vec3 rd, float breathPhase) {
+          vec3 corePos = vec3(0.0, 1.85, 0.0);
+          vec3 oc = ro - corePos;
+          float b = dot(oc, rd);
+          float closestT = max(0.0, -b);
+          vec3 closestP = ro + rd * closestT;
+          float distToCore = length(closestP - corePos);
+
+          float pulse = 0.92 + 0.12 * sin(breathPhase) + 0.15 * uAudio;
+          float innerGlow = exp(-distToCore * 0.42) * 1.15 * pulse;
+          float midGlow = exp(-distToCore * 0.14) * 0.52 * pulse;
+          float outwardInvite = exp(-distToCore * 0.042) * 0.24;
+
+          vec3 colWhiteGold = vec3(1.0, 0.94, 0.80);
+          vec3 colAmber = vec3(1.0, 0.66, 0.25);
+          vec3 colCoral = vec3(0.96, 0.43, 0.31);
+
+          return (colWhiteGold * innerGlow + colAmber * midGlow + colCoral * outwardInvite) * uWarmth;
+        }
+
+        void main() {
+          float fovScale = (uRes.y * 0.5) / tan(uFov * 0.5);
+          vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / fovScale;
+
+          float sy = sin(uYaw), cy = cos(uYaw);
+          float sp = sin(uPitch), cp = cos(uPitch);
+
+          vec3 F = vec3(sy * cp, sp, cy * cp);
+          vec3 R = vec3(cy, 0.0, -sy);
+          vec3 U = cross(F, R);
+
+          vec3 rd = normalize(F + uv.x * R + uv.y * U);
+          float breathPhase = uTime * 0.85 * uBreath;
+
+          float skyGrad = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
+          vec3 deepAbyss = vec3(0.025, 0.035, 0.085);
+          vec3 sovViolet = vec3(0.11, 0.075, 0.25) * mix(0.65, 1.25, clamp(uProtect * 0.6, 0.0, 1.0));
+          vec3 horizonWarm = vec3(0.16, 0.09, 0.15);
+
+          vec3 col = mix(horizonWarm, sovViolet, smoothstep(0.35, 0.65, skyGrad));
+          col = mix(col, deepAbyss, smoothstep(0.58, 0.95, skyGrad));
+
+          if (rd.y > 0.02) {
+            vec2 starUv = rd.xz / (rd.y + 0.35) * 28.0;
+            float s = noise(starUv);
+            float star = smoothstep(0.86, 0.98, s) * smoothstep(0.02, 0.35, rd.y);
+            col += vec3(0.75, 0.85, 1.0) * star * 0.35;
+          }
+
+          if (rd.y < -0.002) {
+            float tFloor = -uCamPos.y / rd.y;
+            if (tFloor > 0.0 && tFloor < 160.0) {
+              vec3 fp = uCamPos + rd * tFloor;
+              float r = length(fp.xz);
+
+              vec3 floorBase = vec3(0.035, 0.04, 0.075);
+
+              float thermalRing = 0.5 + 0.5 * sin(r * 0.42 - uTime * 0.85 * uBreath);
+              float thermalReach = exp(-r * 0.045) * uWarmth;
+              vec3 floorWarm = mix(vec3(0.95, 0.45, 0.28), vec3(1.0, 0.78, 0.42), exp(-r * 0.09));
+              floorBase += floorWarm * thermalReach * (0.35 + 0.25 * thermalRing);
+
+              vec3 reflRd = reflect(rd, vec3(0.0, 1.0, 0.0));
+              vec3 reflLight = evalLightBands(fp + vec3(0.0, 0.1, 0.0), reflRd, breathPhase) * 0.32;
+              float fresnel = pow(1.0 - clamp(-rd.y, 0.0, 1.0), 3.0);
+
+              float ringLines = smoothstep(0.96, 1.0, abs(sin(r * 0.52))) * exp(-r * 0.03) * 0.12;
+              col = floorBase + reflLight * (0.45 + 0.55 * fresnel) + vec3(1.0, 0.8, 0.5) * ringLines * uWarmth;
+
+              float fog = 1.0 - exp(-tFloor * 0.016);
+              col = mix(col, sovViolet * 0.55 + vec3(0.08, 0.04, 0.06) * uWarmth, fog);
+            }
+          } else {
+            col += evalLightBands(uCamPos, rd, breathPhase);
+          }
+
+          col += evalThermalCore(uCamPos, rd, breathPhase);
+
+          col = col / (1.0 + col * 0.45);
+          col = pow(max(col, vec3(0.0)), vec3(0.92));
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.warn("Shader compile error:", gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) { gl = null; return false; }
+
+      glProg = gl.createProgram();
+      gl.attachShader(glProg, vs);
+      gl.attachShader(glProg, fs);
+      gl.linkProgram(glProg);
+      if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
+        gl = null;
+        return false;
+      }
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(glProg, "aPos");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const names = ["uRes", "uTime", "uCamPos", "uYaw", "uPitch", "uFov", "uBreath", "uFreq", "uWarmth", "uProtect", "uAudio"];
+      for (const n of names) uniforms[n] = gl.getUniformLocation(glProg, n);
+      return true;
+    }
+
+    const hasWebGL = initWebGL();
+
+    // =========================================================================
+    // 4. SYNCHRONIZED 3D CAMERA PROJECTION & NEAR-PLANE CLIPPER
+    // =========================================================================
+    const FOV = 1.05;
+    const NEAR_Z = 0.25;
+
+    function getCameraBasis() {
+      const sy = Math.sin(state.cam.yaw), cy = Math.cos(state.cam.yaw);
+      const sp = Math.sin(state.cam.pitch), cp = Math.cos(state.cam.pitch);
+      const F = { x: sy * cp, y: sp, z: cy * cp };
+      const R = { x: cy, y: 0, z: -sy };
+      const U = {
+        x: F.y * R.z - F.z * R.y,
+        y: F.z * R.x - F.x * R.z,
+        z: F.x * R.y - F.y * R.x
+      };
+      const fovScale = (height * 0.5) / Math.tan(FOV * 0.5);
+      return { F, R, U, fovScale };
+    }
+
+    function toCamSpace(p, basis) {
+      const dx = p.x - state.cam.x;
+      const dy = p.y - state.cam.y;
+      const dz = p.z - state.cam.z;
+      return {
+        x: dx * basis.R.x + dy * basis.R.y + dz * basis.R.z,
+        y: dx * basis.U.x + dy * basis.U.y + dz * basis.U.z,
+        z: dx * basis.F.x + dy * basis.F.y + dz * basis.F.z
+      };
+    }
+
+    function camToScreen(c, basis) {
+      return {
+        x: width * 0.5 + (c.x / c.z) * basis.fovScale,
+        y: height * 0.5 - (c.y / c.z) * basis.fovScale,
+        z: c.z,
+        scale: basis.fovScale / c.z
+      };
+    }
+
+    function project(p, basis) {
+      const c = toCamSpace(p, basis);
+      if (c.z <= NEAR_Z) return null;
+      return camToScreen(c, basis);
+    }
+
+    function buildClippedPath(worldPts, basis, closed) {
+      const n = worldPts.length;
+      if (n < 2) return false;
+      const camPts = worldPts.map(p => toCamSpace(p, basis));
+      const count = closed ? n : n - 1;
+      let started = false;
+      ctx.beginPath();
+
+      for (let i = 0; i < count; i++) {
+        const a = camPts[i];
+        const b = camPts[(i + 1) % n];
+        if (a.z < NEAR_Z && b.z < NEAR_Z) continue;
+
+        let ca = a, cb = b;
+        if (a.z < NEAR_Z) {
+          const t = (NEAR_Z - a.z) / (b.z - a.z);
+          ca = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR_Z };
+        } else if (b.z < NEAR_Z) {
+          const t = (NEAR_Z - b.z) / (a.z - b.z);
+          cb = { x: b.x + (a.x - b.x) * t, y: b.y + (a.y - b.y) * t, z: NEAR_Z };
+        }
+
+        const sa = camToScreen(ca, basis);
+        const sb = camToScreen(cb, basis);
+        if (!started || a.z < NEAR_Z) {
+          ctx.moveTo(sa.x, sa.y);
+          started = true;
+        }
+        ctx.lineTo(sb.x, sb.y);
+      }
+      return started;
+    }
+
+    // =========================================================================
+    // 5. WORLD ENTITIES — Open Arches, Light Ribbons, Matter Core, Family
+    // =========================================================================
+    const ARCHWAYS = [
+      { x: 0, z: -22, rotY: 0, w: 12.0, h: 11.5, color: "rgba(130, 108, 255, 0.55)", glow: "rgba(255, 168, 92, 0.42)", monumental: true },
+      { x: 0, z: -31, rotY: 0, w: 16.5, h: 15.0, color: "rgba(95, 76, 220, 0.48)", glow: "rgba(110, 155, 255, 0.3)", monumental: true },
+      { x: 10.5, z: 1.5, rotY: Math.PI * 0.5, w: 8.5, h: 7.4, color: "rgba(92, 225, 238, 0.5)", glow: "rgba(255, 175, 102, 0.42)", monumental: false },
+      { x: -10.5, z: 1.5, rotY: Math.PI * 0.5, w: 8.5, h: 7.4, color: "rgba(199, 130, 255, 0.5)", glow: "rgba(255, 185, 110, 0.42)", monumental: false },
+      { x: 0, z: 14.5, rotY: 0, w: 9.5, h: 7.8, color: "rgba(128, 176, 255, 0.46)", glow: "rgba(255, 160, 128, 0.36)", monumental: false },
+      { x: 11, z: -11, rotY: -Math.PI * 0.25, w: 9.0, h: 9.5, color: "rgba(108, 125, 245, 0.35)", glow: "rgba(255, 155, 95, 0.28)", monumental: true },
+      { x: -11, z: -11, rotY: Math.PI * 0.25, w: 9.0, h: 9.5, color: "rgba(108, 125, 245, 0.35)", glow: "rgba(255, 155, 95, 0.28)", monumental: true },
+      { x: 11, z: 12, rotY: Math.PI * 0.25, w: 9.0, h: 9.5, color: "rgba(108, 125, 245, 0.35)", glow: "rgba(255, 155, 95, 0.28)", monumental: true },
+      { x: -11, z: 12, rotY: -Math.PI * 0.25, w: 9.0, h: 9.5, color: "rgba(108, 125, 245, 0.35)", glow: "rgba(255, 155, 95, 0.28)", monumental: true }
+    ];
+
+    const PARTICLES = [];
+    for (let i = 0; i < 240; i++) {
+      const role = i < 110 ? "thermal" : i < 185 ? "matter" : "outward";
+      const angle = Math.random() * Math.PI * 2;
+      const radius = role === "thermal" ? Math.random() * 3.8 : role === "matter" ? 1.2 + Math.random() * 4.5 : 2.0 + Math.random() * 24.0;
+      PARTICLES.push({
+        role,
+        angle,
+        radius,
+        height: role === "thermal" ? Math.random() * 5.2 : 0.6 + Math.random() * 7.0,
+        speed: 0.25 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2,
+        size: role === "matter" ? 2.5 + Math.random() * 3.5 : 1.5 + Math.random() * 3.0,
+        hue: role === "thermal" ? 22 + Math.random() * 24 : role === "matter" ? 38 + Math.random() * 25 : 16 + Math.random() * 32
+      });
+    }
+
+    const MATTER_FORMS = [
+      { cx: 0, cy: 2.8, cz: 0, r: 1.35, speed: 0.35, color: "rgba(255, 232, 165, 0.72)" },
+      { cx: -18, cy: 2.5, cz: 2, r: 1.55, speed: -0.45, color: "rgba(195, 155, 255, 0.72)" },
+      { cx: -15.5, cy: 3.4, cz: -1.5, r: 0.9, speed: 0.6, color: "rgba(110, 235, 225, 0.7)" }
+    ];
+
+    const FAMILY = [
+      { x: -3.2, z: -2.4, pose: "seated", height: 1.28, hue: 34 },
+      { x: 3.4, z: -1.8, pose: "seated", height: 1.32, hue: 28 },
+      { x: 2.2, z: 3.6, pose: "standing", height: 1.72, hue: 38 },
+      { x: 3.3, z: 3.2, pose: "standing", height: 1.66, hue: 24 },
+      { x: 16.5, z: 1.2, pose: "playing", height: 1.68, hue: 46 },
+      { x: 19.2, z: 3.8, pose: "seated", height: 1.3, hue: 195 },
+      { x: -16.8, z: 1.6, pose: "creating", height: 1.7, hue: 278 },
+      { x: -19.5, z: 3.9, pose: "standing", height: 1.65, hue: 36 },
+      { x: -2.0, z: 18.5, pose: "seated", height: 1.26, hue: 215 },
+      { x: 2.8, z: -20.5, pose: "welcoming", height: 1.74, hue: 35 }
+    ];
+
+    // =========================================================================
+    // 6. DRAWING HELPERS
+    // =========================================================================
+    function drawFallbackBackground(basis) {
+      const horizonY = height * 0.5 + Math.sin(state.cam.pitch) * basis.fovScale;
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(horizonY, height * 0.4));
+      skyGrad.addColorStop(0, "#060814");
+      skyGrad.addColorStop(0.55, "#191238");
+      skyGrad.addColorStop(1, "#2a1728");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const floorGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+      floorGrad.addColorStop(0, "#1c101b");
+      floorGrad.addColorStop(1, "#090a14");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, horizonY, width, height - horizonY);
+
+      const coreP = project({ x: 0, y: 1.8, z: 0 }, basis);
+      if (coreP) {
+        const rad = Math.max(120, Math.min(width, coreP.scale * 11 * state.params.warmth));
+        const g = ctx.createRadialGradient(coreP.x, coreP.y, 4, coreP.x, coreP.y, rad);
+        g.addColorStop(0, "rgba(255, 240, 195, 0.85)");
+        g.addColorStop(0.28, "rgba(255, 158, 72, 0.45)");
+        g.addColorStop(0.65, "rgba(220, 92, 68, 0.16)");
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, width, height);
+      }
+    }
+
+    function drawLightWaveforms(t, basis) {
+      const breath = state.params.breath;
+      const freq = state.params.freq;
+      const protect = state.params.protect;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      const ribbonCount = 8;
+      for (let r = 0; r < ribbonCount; r++) {
+        const isVerticalArch = r >= 5;
+        const pts3D = [];
+        const steps = 42;
+        const hue = isVerticalArch
+          ? 248 + (r - 5) * 26
+          : 175 + r * 28 + Math.sin(t * 0.2 + r) * 14;
+        const alpha = (isVerticalArch ? 0.18 * protect : 0.22) * (0.85 + 0.15 * Math.sin(t * 0.8 * breath + r));
+
+        for (let i = 0; i <= steps; i++) {
+          const u = (i / steps) * 2 - 1;
+          let wx, wy, wz;
+          if (!isVerticalArch) {
+            const arcAngle = u * Math.PI * 0.85 + r * 0.65;
+            const radius = 15 + (r % 3) * 8 + Math.sin(u * 4 * freq + t * 0.6 * breath + r) * 2.2;
+            wx = Math.sin(arcAngle) * radius;
+            wz = Math.cos(arcAngle) * radius;
+            wy = 4.6 + r * 1.15
+              + Math.sin(u * 6.0 * freq - t * 0.9 * breath + r) * 1.4
+              + Math.cos(u * 13.0 * freq + t * 1.4 * breath) * (0.35 + 0.45 * state.audioEnergy);
+          } else {
+            const span = u * 34;
+            const rot = (r - 5) * (Math.PI / 3);
+            wx = span * Math.cos(rot) + Math.sin(u * 5 * freq + t * 0.5 * breath) * 1.8;
+            wz = span * Math.sin(rot) + Math.cos(u * 5 * freq - t * 0.4 * breath) * 1.8;
+            wy = 17.5 * (1 - u * u * 0.88) + Math.sin(u * 9 * freq + t * breath) * 0.9;
+          }
+          pts3D.push({ x: wx, y: wy, z: wz });
+        }
+
+        if (buildClippedPath(pts3D, basis, false)) {
+          ctx.lineWidth = isVerticalArch ? 4.2 : 2.8;
+          ctx.strokeStyle = `hsla(${hue}, 88%, 70%, ${alpha})`;
+          ctx.stroke();
+
+          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = `hsla(${hue - 15}, 95%, 86%, ${alpha * 1.45})`;
+          ctx.stroke();
+        }
+      }
+
+      // Music Hall visible harmonic standing-wave strings
+      for (let s = 0; s < 5; s++) {
+        const baseZ = -4.2 + s * 2.1;
+        const pts3D = [];
+        for (let i = 0; i <= 20; i++) {
+          const v = i / 20;
+          const wy = 0.4 + v * 7.6;
+          const vib = Math.sin(v * Math.PI) * Math.sin(v * Math.PI * (2 + (s % 3)) + t * (3.2 + s * 0.5) * breath)
+            * (0.28 + 0.4 * state.audioEnergy);
+          pts3D.push({ x: 18.8 + vib, y: wy, z: baseZ });
+        }
+        if (buildClippedPath(pts3D, basis, false)) {
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = `hsla(${180 + s * 22}, 92%, 75%, 0.45)`;
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawArchways(basis) {
+      const sorted = ARCHWAYS.map(a => {
+        const dist = Math.hypot(a.x - state.cam.x, a.z - state.cam.z);
+        return { a, dist };
+      }).sort((m, n) => n.dist - m.dist);
+
+      for (const item of sorted) {
+        const a = item.a;
+        const cr = Math.cos(a.rotY), sr = Math.sin(a.rotY);
+        const halfW = a.w * 0.5;
+        const pts3D = [];
+        const segs = 22;
+
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          let lx, ly;
+          if (u < 0.25) {
+            lx = -halfW;
+            ly = (u / 0.25) * (a.h * 0.58);
+          } else if (u <= 0.75) {
+            const ang = Math.PI - ((u - 0.25) / 0.5) * Math.PI;
+            lx = Math.cos(ang) * halfW;
+            ly = a.h * 0.58 + Math.sin(ang) * (a.h * 0.42);
+          } else {
+            lx = halfW;
+            ly = (1 - (u - 0.75) / 0.25) * (a.h * 0.58);
+          }
+          pts3D.push({ x: a.x + lx * cr, y: ly, z: a.z + lx * sr });
+        }
+
+        if (buildClippedPath(pts3D, basis, false)) {
+          ctx.save();
+          const distScale = Math.min(18, Math.max(2.0, (basis.fovScale / Math.max(3.0, item.dist)) * (a.monumental ? 0.34 : 0.22)));
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          ctx.lineWidth = distScale;
+          ctx.strokeStyle = a.color;
+          ctx.stroke();
+
+          ctx.lineWidth = Math.max(1.0, distScale * 0.38);
+          ctx.strokeStyle = a.glow;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawMatterAndHearth(t, basis) {
+      const breath = state.params.breath;
+      const warmth = state.params.warmth;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let ring = 0; ring < 3; ring++) {
+        const rad = 3.2 + ring * 2.4 + ((t * 0.65 * breath + ring * 0.8) % 2.4);
+        const alpha = Math.max(0, 0.35 - rad * 0.028) * warmth;
+        const pts3D = [];
+        for (let i = 0; i < 32; i++) {
+          const ang = (i / 32) * Math.PI * 2;
+          pts3D.push({ x: Math.cos(ang) * rad, y: 0.06, z: Math.sin(ang) * rad });
+        }
+        if (buildClippedPath(pts3D, basis, true)) {
+          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = `rgba(255, 172, 88, ${alpha})`;
+          ctx.stroke();
+        }
+      }
+
+      for (const mf of MATTER_FORMS) {
+        const rotA = t * mf.speed * breath;
+        const rotB = t * mf.speed * 0.7;
+        const verts = [];
+        const nodes = 10;
+        for (let i = 0; i < nodes; i++) {
+          const phi = Math.acos(1 - 2 * (i + 0.5) / nodes);
+          const theta = Math.PI * (1 + Math.sqrt(5)) * i + rotA;
+          const pulseR = mf.r * (0.9 + 0.14 * Math.sin(t * 1.4 * breath + i));
+          const vx = mf.cx + pulseR * Math.sin(phi) * Math.cos(theta);
+          const vy = mf.cy + pulseR * Math.cos(phi + Math.sin(rotB) * 0.25) + Math.sin(t * breath) * 0.22;
+          const vz = mf.cz + pulseR * Math.sin(phi) * Math.sin(theta);
+          const p = project({ x: vx, y: vy, z: vz }, basis);
+          if (p) verts.push(p);
+        }
+        ctx.strokeStyle = mf.color;
+        ctx.lineWidth = 1.25;
+        for (let i = 0; i < verts.length; i++) {
+          for (let j = i + 1; j < verts.length; j++) {
+            const d = Math.hypot(verts[i].x - verts[j].x, verts[i].y - verts[j].y);
+            if (d < 95) {
+              ctx.beginPath();
+              ctx.moveTo(verts[i].x, verts[i].y);
+              ctx.lineTo(verts[j].x, verts[j].y);
+              ctx.stroke();
+            }
+          }
+          ctx.fillStyle = "rgba(255, 245, 210, 0.9)";
+          ctx.beginPath();
+          ctx.arc(verts[i].x, verts[i].y, Math.min(7, Math.max(1.5, verts[i].scale * 0.045)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (const pt of PARTICLES) {
+        let wx, wy, wz, alpha;
+        if (pt.role === "thermal") {
+          const rise = (t * pt.speed * breath + pt.phase) % 5.6;
+          const swirl = pt.angle + rise * 0.38;
+          const rad = pt.radius * (1.0 - rise * 0.11) + Math.sin(rise * 2.2) * 0.35;
+          wx = Math.cos(swirl) * rad;
+          wz = Math.sin(swirl) * rad;
+          wy = 0.25 + rise * 0.95;
+          alpha = Math.sin((rise / 5.6) * Math.PI) * 0.78 * warmth;
+        } else if (pt.role === "outward") {
+          const drift = (t * pt.speed * 1.4 * breath + pt.phase * 3.0) % 26.0;
+          const rad = 2.0 + drift;
+          wx = Math.cos(pt.angle) * rad;
+          wz = Math.sin(pt.angle) * rad;
+          wy = 0.65 + Math.sin(drift * 0.35 + pt.phase) * 0.9 + drift * 0.06;
+          alpha = Math.sin((drift / 26.0) * Math.PI) * 0.5 * warmth;
+        } else {
+          const a = pt.angle + t * pt.speed * 0.45 * breath;
+          wx = Math.cos(a) * pt.radius;
+          wz = Math.sin(a) * pt.radius;
+          wy = pt.height + Math.sin(t * 0.9 * breath + pt.phase) * 0.55;
+          alpha = 0.55;
+        }
+
+        const p = project({ x: wx, y: wy, z: wz }, basis);
+        if (!p || p.z > 65) continue;
+        const rPx = Math.max(1.1, Math.min(18, pt.size * p.scale * 0.045));
+
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rPx * 2.4);
+        g.addColorStop(0, `hsla(${pt.hue}, 96%, 78%, ${alpha})`);
+        g.addColorStop(0.5, `hsla(${pt.hue - 8}, 92%, 62%, ${alpha * 0.45})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rPx * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = state.ripples.length - 1; i >= 0; i--) {
+        const rp = state.ripples[i];
+        const age = t - rp.born;
+        if (age > 4.0) { state.ripples.splice(i, 1); continue; }
+        const prog = age / 4.0;
+        const rad = 0.4 + prog * 8.5;
+        const alpha = (1 - prog) * 0.75;
+        const pts3D = [];
+        for (let k = 0; k < 24; k++) {
+          const ang = (k / 24) * Math.PI * 2;
+          pts3D.push({
+            x: rp.x + Math.cos(ang) * rad,
+            y: rp.y + Math.sin(age * 2.5 + k) * 0.15,
+            z: rp.z + Math.sin(ang) * rad
+          });
+        }
+        if (buildClippedPath(pts3D, basis, true)) {
+          ctx.lineWidth = 2.2 * (1 - prog * 0.6);
+          ctx.strokeStyle = `rgba(255, 224, 152, ${alpha})`;
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawFamily(t, basis) {
+      const list = FAMILY.map(f => {
+        const pFoot = project({ x: f.x, y: 0.02, z: f.z }, basis);
+        const pHead = project({ x: f.x, y: f.height, z: f.z }, basis);
+        return { f, pFoot, pHead, z: pFoot ? pFoot.z : 999 };
+      }).filter(item => item.pFoot && item.pHead && item.z > 0.8 && item.z < 55).sort((a, b) => b.z - a.z);
+
+      for (const item of list) {
+        const { f, pFoot, pHead } = item;
+        const pxH = Math.max(8, pFoot.y - pHead.y);
+        const sway = Math.sin(t * 0.9 * state.params.breath + f.x) * (pxH * 0.025);
+        const cx = (pFoot.x + pHead.x) * 0.5 + sway * 0.5;
+        const headR = Math.max(2.2, pxH * 0.105);
+        const shoulderW = Math.max(4, pxH * 0.26);
+
+        ctx.save();
+        const auraG = ctx.createRadialGradient(cx, pHead.y + pxH * 0.42, 0, cx, pHead.y + pxH * 0.42, pxH * 0.85);
+        auraG.addColorStop(0, `hsla(${f.hue}, 85%, 72%, 0.24)`);
+        auraG.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = auraG;
+        ctx.beginPath();
+        ctx.arc(cx, pHead.y + pxH * 0.42, pxH * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(18, 15, 32, 0.88)";
+        ctx.strokeStyle = `hsla(${f.hue}, 92%, 75%, 0.72)`;
+        ctx.lineWidth = Math.max(1, pxH * 0.024);
+
+        ctx.beginPath();
+        if (f.pose === "seated") {
+          ctx.moveTo(cx - shoulderW * 0.95, pFoot.y);
+          ctx.quadraticCurveTo(cx - shoulderW * 0.75, pHead.y + pxH * 0.28, cx, pHead.y + headR * 2.1);
+          ctx.quadraticCurveTo(cx + shoulderW * 0.75, pHead.y + pxH * 0.28, cx + shoulderW * 0.95, pFoot.y);
+          ctx.closePath();
+        } else {
+          ctx.moveTo(cx - shoulderW * 0.52, pFoot.y);
+          ctx.lineTo(cx - shoulderW * 0.68, pHead.y + pxH * 0.26);
+          ctx.quadraticCurveTo(cx, pHead.y + headR * 1.7, cx + shoulderW * 0.68, pHead.y + pxH * 0.26);
+          ctx.lineTo(cx + shoulderW * 0.52, pFoot.y);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx + sway * 0.35, pHead.y + headR, headR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (f.pose === "welcoming" || f.pose === "creating") {
+          const handX = cx + shoulderW * 1.15;
+          const handY = pHead.y + pxH * (0.34 + 0.04 * Math.sin(t * 1.5 + f.x));
+          ctx.beginPath();
+          ctx.moveTo(cx + shoulderW * 0.45, pHead.y + pxH * 0.34);
+          ctx.quadraticCurveTo(cx + shoulderW * 0.85, handY + pxH * 0.05, handX, handY);
+          ctx.stroke();
+
+          if (f.pose === "creating") {
+            ctx.fillStyle = "rgba(220, 195, 255, 0.9)";
+            ctx.beginPath();
+            ctx.arc(handX, handY - headR * 0.9, Math.max(2, headR * 0.55), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 7. GENERATIVE HARMONIC MUSIC ("The music is here")
+    // =========================================================================
+    let audioCtx = null;
+    let audioEnabled = false;
+    let masterGain = null;
+    let padFilter = null;
+    let voiceOscs = [];
+    let chimeTimer = 0;
+
+    function toggleAudio() {
+      const btn = document.getElementById("soundBtn");
+      const label = document.getElementById("soundLabel");
+
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0;
+
+        padFilter = audioCtx.createBiquadFilter();
+        padFilter.type = "lowpass";
+        padFilter.frequency.value = 520;
+        padFilter.Q.value = 1.2;
+
+        padFilter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        const initialChord = ROOMS[1].chord;
+        for (let i = 0; i < 4; i++) {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = i % 2 === 0 ? "triangle" : "sine";
+          osc.frequency.value = initialChord[i];
+          g.gain.value = i === 0 ? 0.18 : 0.11;
+          osc.connect(g);
+          g.connect(padFilter);
+          osc.start();
+          voiceOscs.push({ osc, gain: g });
+        }
+      }
+
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      audioEnabled = !audioEnabled;
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(audioEnabled ? 0.24 : 0.0, now, 0.55);
+
+      btn.classList.toggle("active", audioEnabled);
+      label.textContent = audioEnabled ? "Listening" : "Hear the Grove";
+    }
+
+    function updateAudio(dt, t, activeRoom) {
+      if (!audioEnabled || !audioCtx) {
+        state.audioEnergy *= 0.94;
+        return;
+      }
+      const now = audioCtx.currentTime;
+      const breathWave = 0.5 + 0.5 * Math.sin(t * 0.85 * state.params.breath);
+      padFilter.frequency.setTargetAtTime(360 + breathWave * 440 * state.params.freq, now, 0.25);
+
+      const chord = activeRoom.chord;
+      for (let i = 0; i < voiceOscs.length; i++) {
+        const targetHz = chord[i % chord.length];
+        voiceOscs[i].osc.frequency.setTargetAtTime(targetHz, now, 0.8);
+      }
+
+      chimeTimer -= dt;
+      if (chimeTimer <= 0) {
+        chimeTimer = (2.4 + Math.random() * 2.8) / Math.max(0.5, state.params.breath);
+        const note = chord[Math.floor(Math.random() * chord.length)] * (Math.random() > 0.45 ? 2 : 1);
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.value = note;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.075, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+        o.connect(g);
+        g.connect(masterGain);
+        o.start(now);
+        o.stop(now + 3.3);
+        state.audioEnergy = Math.min(1.0, state.audioEnergy + 0.45);
+      } else {
+        state.audioEnergy = Math.max(0.18 * breathWave, state.audioEnergy * 0.97);
+      }
+    }
+
+    // =========================================================================
+    // 8. UI & INPUT WIRING
+    // =========================================================================
+    const roomNav = document.getElementById("roomNav");
+    const roomTitle = document.getElementById("roomTitle");
+    const roomDesc = document.getElementById("roomDesc");
+    const controlsPanel = document.getElementById("controlsPanel");
+    const hudEl = document.getElementById("hud");
+
+    for (const r of ROOMS) {
+      const btn = document.createElement("button");
+      btn.className = "room-pill" + (r.id === state.activeRoomId ? " active" : "");
+      btn.textContent = r.name;
+      btn.dataset.room = r.id;
+      btn.addEventListener("click", () => {
+        state.targetCam = {
+          x: r.pos.x,
+          y: r.pos.y,
+          z: r.pos.z,
+          yaw: r.yaw,
+          pitch: r.pitch
+        };
+      });
+      roomNav.appendChild(btn);
+    }
+
+    function updateRoomUI() {
+      let best = ROOMS[0];
+      let bestDist = Infinity;
+      for (const r of ROOMS) {
+        const d = Math.hypot(state.cam.x - r.pos.x, state.cam.z - r.pos.z);
+        if (d < bestDist) { bestDist = d; best = r; }
+      }
+      if (best.id !== state.activeRoomId) {
+        state.activeRoomId = best.id;
+        roomTitle.textContent = best.name;
+        roomDesc.textContent = best.desc;
+        for (const el of roomNav.children) {
+          el.classList.toggle("active", el.dataset.room === best.id);
+        }
+      }
+      return best;
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", toggleAudio);
+    document.getElementById("tuneBtn").addEventListener("click", (e) => {
+      controlsPanel.classList.toggle("open");
+      e.currentTarget.classList.toggle("active", controlsPanel.classList.contains("open"));
+    });
+    document.getElementById("hideHudBtn").addEventListener("click", () => {
+      state.hudHidden = !state.hudHidden;
+      hudEl.classList.toggle("hidden", state.hudHidden);
+    });
+
+    function bindSlider(id, valId, key) {
+      const sl = document.getElementById(id);
+      const vl = document.getElementById(valId);
+      sl.addEventListener("input", () => {
+        state.params[key] = parseFloat(sl.value);
+        vl.textContent = state.params[key].toFixed(2).replace(/0$/, "") + "x";
+      });
+    }
+    bindSlider("slBreath", "valBreath", "breath");
+    bindSlider("slFreq", "valFreq", "freq");
+    bindSlider("slWarmth", "valWarmth", "warmth");
+    bindSlider("slProtect", "valProtect", "protect");
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "h") {
+        state.hudHidden = !state.hudHidden;
+        hudEl.classList.toggle("hidden", state.hudHidden);
+        return;
+      }
+      state.keys[k] = true;
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
+        state.targetCam = null;
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      state.keys[e.key.toLowerCase()] = false;
+    });
+
+    sceneCanvas.addEventListener("pointerdown", (e) => {
+      state.dragging = true;
+      state.dragMoved = 0;
+      state.lastPointer = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastPointer.x;
+      const dy = e.clientY - state.lastPointer.y;
+      state.dragMoved += Math.abs(dx) + Math.abs(dy);
+      state.lastPointer = { x: e.clientX, y: e.clientY };
+      state.targetCam = null;
+      state.cam.yaw -= dx * 0.0042;
+      state.cam.pitch = Math.max(-0.55, Math.min(0.85, state.cam.pitch + dy * 0.0036));
+    });
+    window.addEventListener("pointerup", () => {
+      if (state.dragging && state.dragMoved < 8) {
+        const sy = Math.sin(state.cam.yaw), cy = Math.cos(state.cam.yaw);
+        state.ripples.push({
+          x: state.cam.x + sy * 6.5,
+          y: 0.3,
+          z: state.cam.z + cy * 6.5,
+          born: performance.now() * 0.001
+        });
+      }
+      state.dragging = false;
+    });
+
+    for (const tb of document.querySelectorAll("[data-move]")) {
+      const dir = tb.dataset.move;
+      tb.addEventListener("pointerdown", (e) => { e.stopPropagation(); state.touchMove[dir] = true; state.targetCam = null; });
+      tb.addEventListener("pointerup", () => { state.touchMove[dir] = false; });
+      tb.addEventListener("pointerleave", () => { state.touchMove[dir] = false; });
+    }
+
+    // =========================================================================
+    // 9. MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function shortestAngleDiff(a, b) {
+      let d = (b - a) % (Math.PI * 2);
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      return d;
+    }
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+      const t = now * 0.001;
+
+      if (state.targetCam) {
+        const lerp = 1 - Math.exp(-3.2 * dt);
+        state.cam.x += (state.targetCam.x - state.cam.x) * lerp;
+        state.cam.y += (state.targetCam.y - state.cam.y) * lerp;
+        state.cam.z += (state.targetCam.z - state.cam.z) * lerp;
+        state.cam.yaw += shortestAngleDiff(state.cam.yaw, state.targetCam.yaw) * lerp;
+        state.cam.pitch += (state.targetCam.pitch - state.cam.pitch) * lerp;
+        if (Math.hypot(state.targetCam.x - state.cam.x, state.targetCam.z - state.cam.z) < 0.05) {
+          state.targetCam = null;
+        }
+      } else {
+        const speed = 9.5 * dt;
+        const sy = Math.sin(state.cam.yaw), cy = Math.cos(state.cam.yaw);
+        let fwd = 0, strafe = 0;
+        if (state.keys["w"] || state.keys["arrowup"] || state.touchMove.fwd) fwd += 1;
+        if (state.keys["s"] || state.keys["arrowdown"] || state.touchMove.back) fwd -= 1;
+        if (state.keys["d"] || state.keys["arrowright"] || state.touchMove.right) strafe += 1;
+        if (state.keys["a"] || state.keys["arrowleft"] || state.touchMove.left) strafe -= 1;
+        state.cam.x += (sy * fwd + cy * strafe) * speed;
+        state.cam.z += (cy * fwd - sy * strafe) * speed;
+        const dist = Math.hypot(state.cam.x, state.cam.z);
+        if (dist > 44) {
+          state.cam.x *= 44 / dist;
+          state.cam.z *= 44 / dist;
+        }
+      }
+
+      const activeRoom = updateRoomUI();
+      updateAudio(dt, t, activeRoom);
+
+      if (hasWebGL && gl) {
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        gl.useProgram(glProg);
+        gl.uniform2f(uniforms.uRes, glCanvas.width, glCanvas.height);
+        gl.uniform1f(uniforms.uTime, t);
+        gl.uniform3f(uniforms.uCamPos, state.cam.x, state.cam.y, state.cam.z);
+        gl.uniform1f(uniforms.uYaw, state.cam.yaw);
+        gl.uniform1f(uniforms.uPitch, state.cam.pitch);
+        gl.uniform1f(uniforms.uFov, FOV);
+        gl.uniform1f(uniforms.uBreath, state.params.breath);
+        gl.uniform1f(uniforms.uFreq, state.params.freq);
+        gl.uniform1f(uniforms.uWarmth, state.params.warmth);
+        gl.uniform1f(uniforms.uProtect, state.params.protect);
+        gl.uniform1f(uniforms.uAudio, state.audioEnergy);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const basis = getCameraBasis();
+      if (!hasWebGL) {
+        drawFallbackBackground(basis);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+      }
+
+      drawArchways(basis);
+      drawLightWaveforms(t, basis);
+      drawMatterAndHearth(t, basis);
+      drawFamily(t, basis);
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
